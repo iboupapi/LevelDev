@@ -17,9 +17,11 @@ import {
   disablePublicLink,
   exportResultsCsv,
   getAttemptDetail,
+  getCompanyTestDetail,
   getPublicAttempt,
   getPublicResult,
   getPublicTestInfo,
+  listCompanyTests,
   listReviewQuestions,
   listTestResults,
   publishTest,
@@ -50,11 +52,27 @@ const linkBody = z
 export const companyRouter = Router();
 companyRouter.use(authenticate, requireRole("RECRUITER", "ADMIN"));
 
+companyRouter.get(
+  "/tests",
+  asyncHandler(async (req, res) => {
+    ok(res, await listCompanyTests(userId(req)));
+  }),
+);
+
 companyRouter.post(
   "/tests",
   validateBody(createTestSchema),
   asyncHandler(async (req, res) => {
     created(res, await createCompanyTest(userId(req), req.body as never));
+  }),
+);
+
+companyRouter.get(
+  "/tests/:id",
+  validateParams(idParams),
+  asyncHandler(async (req, res) => {
+    const { id } = req.params as { id: string };
+    ok(res, await getCompanyTestDetail(userId(req), id));
   }),
 );
 

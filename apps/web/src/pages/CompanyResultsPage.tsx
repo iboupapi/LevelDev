@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../lib/api.js";
@@ -58,7 +58,12 @@ export function CompanyResultsPage() {
             {data.map((r) => (
               <tr key={r.id} className="border-b border-border">
                 <td className="py-2">
-                  <div className="font-medium">{r.candidateName}</div>
+                  <Link
+                    to={`/company/attempts/${r.id}`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {r.candidateName}
+                  </Link>
                   <div className="text-xs text-muted-foreground">{r.candidateEmail}</div>
                 </td>
                 <td>{r.status}</td>

@@ -54,7 +54,9 @@
       "passwordMismatch": "Passwords do not match.",
       "invalidResetToken": "Invalid or expired reset link.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "roleCandidateDesc": "To practice technical interviews",
+    "roleRecruiterDesc": "To create and share tests with candidates"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -107,7 +109,12 @@
       "FAILED": "Failed"
     },
     "questions": "questions",
-    "question": "Question"
+    "question": "Question",
+    "kind": "Test type",
+    "kindPractice": "Practice",
+    "kindCompany": "Company",
+    "title": "Test title",
+    "difficulty": "difficulty"
   },
   "attempt": {
     "title": "Test in progress",
@@ -190,6 +197,38 @@
     "candidate": "Candidate",
     "status": "Status",
     "score": "Score",
-    "submittedAt": "Submitted"
+    "submittedAt": "Submitted",
+    "newTest": "New company test",
+    "myTests": "My company tests",
+    "draft": "Draft",
+    "published": "Published",
+    "expired": "Expired",
+    "generating": "Generating…",
+    "failed": "Failed",
+    "candidates": "candidates",
+    "questions": "questions",
+    "review": "Review",
+    "publish": "Publish",
+    "publishConfirm": "Publish this test? Questions will be frozen and can no longer be edited.",
+    "delete": "Delete",
+    "regenerate": "Regenerate",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied!",
+    "disableLink": "Disable link",
+    "regenerateLink": "Regenerate link",
+    "expiresAt": "Expiry (optional)",
+    "noExpiry": "No expiry",
+    "showResult": "Show score to candidate",
+    "candidateDetail": "Candidate's answers",
+    "backToResults": "Back to results",
+    "correctAnswer": "Correct answer",
+    "referenceAnswer": "Expected answer",
+    "yourAnswer": "Candidate answer",
+    "feedback": "Feedback",
+    "aiSummary": "AI summary",
+    "publishedLocked": "Published test: questions frozen",
+    "waitGeneration": "Generating…",
+    "empty": "No company tests yet."
   }
 }

@@ -63,13 +63,24 @@ export function RegisterPage() {
           <Input type="password" autoComplete="new-password" {...register("password")} />
         </Field>
         <Field label={t("auth.role")}>
-          <select
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            {...register("role")}
-          >
-            <option value="CANDIDATE">{t("auth.roleCandidate")}</option>
-            <option value="RECRUITER">{t("auth.roleRecruiter")}</option>
-          </select>
+          <div className="space-y-2">
+            {(["CANDIDATE", "RECRUITER"] as const).map((r) => (
+              <label
+                key={r}
+                className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-3 has-[:checked]:border-primary"
+              >
+                <input type="radio" value={r} className="mt-1" {...register("role")} />
+                <span>
+                  <span className="block text-sm font-medium">
+                    {r === "CANDIDATE" ? t("auth.roleCandidate") : t("auth.roleRecruiter")}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {r === "CANDIDATE" ? t("auth.roleCandidateDesc") : t("auth.roleRecruiterDesc")}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
         </Field>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? t("common.loading") : t("auth.register")}

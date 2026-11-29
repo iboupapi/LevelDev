@@ -54,7 +54,9 @@
       "passwordMismatch": "Les mots de passe ne correspondent pas.",
       "invalidResetToken": "Lien de réinitialisation invalide ou expiré.",
       "generic": "Une erreur est survenue. Réessayez."
-    }
+    },
+    "roleCandidateDesc": "Pour t'entraîner aux entretiens techniques",
+    "roleRecruiterDesc": "Pour créer et diffuser des tests à des candidats"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -107,7 +109,12 @@
       "FAILED": "Échoué"
     },
     "questions": "questions",
-    "question": "Question"
+    "question": "Question",
+    "kind": "Type de test",
+    "kindPractice": "Entraînement",
+    "kindCompany": "Entreprise",
+    "title": "Titre du test",
+    "difficulty": "difficulté"
   },
   "attempt": {
     "title": "Test en cours",
@@ -190,6 +197,38 @@
     "candidate": "Candidat",
     "status": "Statut",
     "score": "Score",
-    "submittedAt": "Envoyé le"
+    "submittedAt": "Envoyé le",
+    "newTest": "Nouveau test entreprise",
+    "myTests": "Mes tests entreprise",
+    "draft": "Brouillon",
+    "published": "Publié",
+    "expired": "Expiré",
+    "generating": "Génération…",
+    "failed": "Échec",
+    "candidates": "candidats",
+    "questions": "questions",
+    "review": "Relecture",
+    "publish": "Publier",
+    "publishConfirm": "Publier ce test ? Les questions seront figées et ne pourront plus être modifiées.",
+    "delete": "Supprimer",
+    "regenerate": "Régénérer",
+    "share": "Partager",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié !",
+    "disableLink": "Désactiver le lien",
+    "regenerateLink": "Régénérer le lien",
+    "expiresAt": "Expiration (optionnel)",
+    "noExpiry": "Sans expiration",
+    "showResult": "Montrer le score au candidat",
+    "candidateDetail": "Détendu du candidat",
+    "backToResults": "Retour aux résultats",
+    "correctAnswer": "Bonne réponse",
+    "referenceAnswer": "Réponse attendue",
+    "yourAnswer": "Réponse du candidat",
+    "feedback": "Feedback",
+    "aiSummary": "Résumé IA",
+    "publishedLocked": "Test publié : questions figées",
+    "waitGeneration": "Génération en cours…",
+    "empty": "Aucun test entreprise pour le moment."
   }
 }

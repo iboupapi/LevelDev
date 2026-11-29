@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { CreateTestInput, TestLevel } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
+import { useAuth } from "../lib/auth.js";
 import { Alert, Button, Field, Input } from "../components/ui.js";
 import type { TestDto } from "@leveldev/shared";
 
@@ -22,6 +23,12 @@ const PRESETS = {
 export function TestNewPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isRecruiter = user?.role === "RECRUITER" || user?.role === "ADMIN";
+  const [kind, setKind] = useState<"PRACTICE" | "COMPANY">("PRACTICE");
+  const [title, setTitle] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [showResult, setShowResult] = useState(false);
 
   const [level, setLevel] = useState<TestLevel>("JUNIOR");
   const [language, setLanguage] = useState<"fr" | "en">(i18n.language === "en" ? "en" : "fr");
@@ -85,7 +92,8 @@ export function TestNewPage() {
     setSubmitting(true);
     try {
       const body: CreateTestInput = {
-        kind: "PRACTICE",
+        kind,
+        title: kind === "COMPANY" ? title.trim() : undefined,
         level,
         language,
         technologies,
@@ -95,10 +103,19 @@ export function TestNewPage() {
         extraInstructions: extraInstructions.trim() || undefined,
         maxAttemptsPerEmail: 1,
         shuffleQuestions: true,
-        showResultToCandidate: true,
+        showResultToCandidate: kind === "COMPANY" ? showResult : true,
+        expiresAt: kind === "COMPANY" && expiresAt ? new Date(expiresAt) : undefined,
       };
-      const test = await apiFetch<TestDto>("/tests", { method: "POST", body });
-      navigate(`/tests/${test.id}`, { replace: true });
+      if (kind === "COMPANY") {
+        const res = await apiFetch<{ testId: string }>("/company/tests", {
+          method: "POST",
+          body,
+        });
+        navigate(`/company/tests/${res.testId}/review`, { replace: true });
+      } else {
+        const test = await apiFetch<TestDto>("/tests", { method: "POST", body });
+        navigate(`/tests/${test.id}`, { replace: true });
+      }
     } catch (err) {
       if (err instanceof ApiError && err.code === "QUOTA_EXCEEDED") {
         setError(t("auth.errors.rateLimited"));
@@ -113,6 +130,67 @@ export function TestNewPage() {
     <main className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="text-2xl font-bold">{t("tests.new")}</h1>
       <form onSubmit={(e) => void onSubmit(e)} className="mt-6 space-y-5">
+        {isRecruiter ? (
+          <Field label={t("tests.kind")}>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant={kind === "PRACTICE" ? "primary" : "secondary"}
+                onClick={() => {
+                  setKind("PRACTICE");
+                }}
+              >
+                {t("tests.kindPractice")}
+              </Button>
+              <Button
+                type="button"
+                variant={kind === "COMPANY" ? "primary" : "secondary"}
+                onClick={() => {
+                  setKind("COMPANY");
+                }}
+              >
+                {t("tests.kindCompany")}
+              </Button>
+            </div>
+          </Field>
+        ) : null}
+
+        {kind === "COMPANY" ? (
+          <>
+            <Field label={t("tests.title")}>
+              <Input
+                value={title}
+                maxLength={200}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                }}
+                required
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label={t("company.expiresAt")}>
+                <Input
+                  type="datetime-local"
+                  value={expiresAt}
+                  onChange={(e) => {
+                    setExpiresAt(e.target.value);
+                  }}
+                />
+              </Field>
+              <label className="mt-6 flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={showResult}
+                  onChange={(e) => {
+                    setShowResult(e.target.checked);
+                  }}
+                />
+                {t("company.showResult")}
+              </label>
+            </div>
+          </>
+        ) : null}
+
         <Field label={t("tests.technologies")}>
           <div ref={searchBox} className="relative">
             <Input

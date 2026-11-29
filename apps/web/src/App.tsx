@@ -41,6 +41,15 @@ const PublicTestPage = lazy(() =>
 const CompanyResultsPage = lazy(() =>
   import("./pages/CompanyResultsPage.js").then((m) => ({ default: m.CompanyResultsPage })),
 );
+const CompanyReviewPage = lazy(() =>
+  import("./pages/CompanyReviewPage.js").then((m) => ({ default: m.CompanyReviewPage })),
+);
+const CompanySharePage = lazy(() =>
+  import("./pages/CompanySharePage.js").then((m) => ({ default: m.CompanySharePage })),
+);
+const CompanyAttemptPage = lazy(() =>
+  import("./pages/CompanyAttemptPage.js").then((m) => ({ default: m.CompanyAttemptPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -114,6 +123,30 @@ export function App() {
                 element={
                   <RequireAuth>
                     <ProgressPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/company/tests/:id/review"
+                element={
+                  <RequireAuth>
+                    <CompanyReviewPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/company/tests/:id/share"
+                element={
+                  <RequireAuth>
+                    <CompanySharePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/company/attempts/:attemptId"
+                element={
+                  <RequireAuth>
+                    <CompanyAttemptPage />
                   </RequireAuth>
                 }
               />

@@ -62,6 +62,7 @@ export async function createCompanyTest(ownerId: string, input: CreateTestInput)
       shuffleQuestions: input.shuffleQuestions,
       maxAttemptsPerEmail: input.maxAttemptsPerEmail,
       showResultToCandidate: input.showResultToCandidate,
+      expiresAt: input.expiresAt ?? null,
     },
   });
 
@@ -71,6 +72,59 @@ export async function createCompanyTest(ownerId: string, input: CreateTestInput)
     },
   );
   return { testId: test.id };
+}
+
+export interface CompanyTestListItem {
+  id: string;
+  title: string;
+  status: string;
+  isPublished: boolean;
+  expired: boolean;
+  questionCount: number;
+  candidateCount: number;
+  hasPublicToken: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export async function listCompanyTests(ownerId: string): Promise<CompanyTestListItem[]> {
+  const tests = await prisma.test.findMany({
+    where: { ownerId, kind: "COMPANY", archivedAt: null },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: { _count: { select: { attempts: true } } },
+  });
+  const now = new Date();
+  return tests.map((t) => ({
+    id: t.id,
+    title: t.title ?? "Test",
+    status: t.status,
+    isPublished: t.isPublished,
+    expired: t.expiresAt !== null && t.expiresAt < now,
+    questionCount: t.questionCount,
+    candidateCount: t._count.attempts,
+    hasPublicToken: t.publicToken !== null,
+    expiresAt: t.expiresAt?.toISOString() ?? null,
+    createdAt: t.createdAt.toISOString(),
+  }));
+}
+
+export async function getCompanyTestDetail(ownerId: string, testId: string) {
+  const t = await getOwnedCompanyTest(ownerId, testId);
+  return {
+    id: t.id,
+    title: t.title ?? "Test",
+    status: t.status,
+    isPublished: t.isPublished,
+    publicToken: t.publicToken,
+    expiresAt: t.expiresAt?.toISOString() ?? null,
+    showResultToCandidate: t.showResultToCandidate,
+    maxAttemptsPerEmail: t.maxAttemptsPerEmail,
+    questionCount: t.questionCount,
+    durationMinutes: t.durationMinutes,
+    level: t.level,
+    language: t.language,
+  };
 }
 
 export async function listReviewQuestions(ownerId: string, testId: string) {

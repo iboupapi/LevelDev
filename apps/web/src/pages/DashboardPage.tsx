@@ -6,6 +6,16 @@ import { useAuth } from "../lib/auth.js";
 import { apiFetch } from "../lib/api.js";
 import { Alert, Button } from "../components/ui.js";
 
+interface CompanyTestItem {
+  id: string;
+  title: string;
+  status: string;
+  isPublished: boolean;
+  expired: boolean;
+  questionCount: number;
+  candidateCount: number;
+}
+
 export function DashboardPage() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
@@ -20,6 +30,13 @@ export function DashboardPage() {
   const { data: attempts } = useQuery({
     queryKey: ["my-attempts"],
     queryFn: () => apiFetch<AttemptListItemDto[]>("/attempts"),
+  });
+  const isRecruiter = user?.role === "RECRUITER" || user?.role === "ADMIN";
+  const { data: companyTests } = useQuery({
+    queryKey: ["company-tests"],
+    queryFn: () => apiFetch<CompanyTestItem[]>("/company/tests"),
+    enabled: isRecruiter,
+    refetchInterval: (q) => (q.state.data?.some((x) => x.status === "GENERATING") ? 4000 : false),
   });
   const { data: progress } = useQuery({
     queryKey: ["progress"],
@@ -143,6 +160,78 @@ export function DashboardPage() {
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {isRecruiter ? (
+        <section className="mt-8">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">{t("company.myTests")}</h2>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                navigate("/tests/new");
+              }}
+            >
+              {t("company.newTest")}
+            </Button>
+          </div>
+          {companyTests?.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">{t("company.empty")}</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {(companyTests ?? []).map((ct) => {
+                const state = ct.expired
+                  ? t("company.expired")
+                  : ct.isPublished
+                    ? t("company.published")
+                    : ct.status === "GENERATING"
+                      ? t("company.generating")
+                      : ct.status === "FAILED"
+                        ? t("company.failed")
+                        : t("company.draft");
+                return (
+                  <li
+                    key={ct.id}
+                    className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+                  >
+                    <div>
+                      <div className="font-medium">{ct.title}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {state} · {ct.questionCount} {t("company.questions")} · {ct.candidateCount}{" "}
+                        {t("company.candidates")}
+                      </div>
+                    </div>
+                    <div className="flex gap-3 text-sm">
+                      {ct.isPublished ? (
+                        <>
+                          <Link
+                            to={`/company/tests/${ct.id}/share`}
+                            className="text-primary hover:underline"
+                          >
+                            {t("company.share")}
+                          </Link>
+                          <Link
+                            to={`/tests/${ct.id}/results`}
+                            className="text-primary hover:underline"
+                          >
+                            {t("company.results")}
+                          </Link>
+                        </>
+                      ) : (
+                        <Link
+                          to={`/company/tests/${ct.id}/review`}
+                          className="text-primary hover:underline"
+                        >
+                          {t("company.review")}
+                        </Link>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       ) : null}
 

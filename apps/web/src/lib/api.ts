@@ -149,3 +149,25 @@ export async function apiLogout(): Promise<void> {
 export async function apiMe(): Promise<PublicUser> {
   return apiFetch<PublicUser>("/auth/me");
 }
+
+/** Télécharge un fichier authentifié (le header Bearer ne passe pas par <a href>). */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  let res = await fetch(`${API_BASE}${path}`, {
+    credentials: "include",
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+  });
+  if (res.status === 401 && (await refreshSession())) {
+    res = await fetch(`${API_BASE}${path}`, {
+      credentials: "include",
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    });
+  }
+  if (!res.ok) throw await parseError(res);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}

@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "../lib/api.js";
+import { apiDownload, apiFetch } from "../lib/api.js";
 import { Alert } from "../components/ui.js";
 
 interface ResultRow {
@@ -35,12 +35,13 @@ export function CompanyResultsPage() {
     <main className="mx-auto max-w-4xl px-4 py-10">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t("company.results")}</h1>
-        <a
-          href={`/api/v1/company/tests/${id}/export.csv`}
+        <button
+          type="button"
           className="text-sm text-primary hover:underline"
+          onClick={() => void apiDownload(`/company/tests/${id}/export.csv`, `results-${id}.csv`)}
         >
           {t("company.exportCsv")}
-        </a>
+        </button>
       </div>
       {data.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">{t("company.noResults")}</p>

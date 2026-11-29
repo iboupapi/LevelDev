@@ -66,15 +66,18 @@ interface RequestOptions {
   body?: unknown;
   auth?: boolean;
   retryOn401?: boolean;
+  /** Jeton Bearer personnalisé (ex. attempt_token anonyme), sans refresh. */
+  bearerToken?: string | undefined;
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, auth = true, retryOn401 = true } = options;
+  const { method = "GET", body, auth = true, retryOn401 = true, bearerToken } = options;
 
   const doRequest = async (): Promise<Response> => {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`;
+    else if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
     return fetch(`${API_BASE}${path}`, {
       method,

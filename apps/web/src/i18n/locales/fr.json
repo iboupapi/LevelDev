@@ -105,7 +105,9 @@
       "GENERATING": "En génération",
       "READY": "Prêt",
       "FAILED": "Échoué"
-    }
+    },
+    "questions": "questions",
+    "question": "Question"
   },
   "attempt": {
     "title": "Test en cours",
@@ -119,7 +121,8 @@
     "confirmSubmit": "Êtes-vous sûr ? Votre copie sera notée.",
     "expired": "Le temps est écoulé.",
     "grading": "Correction en cours…",
-    "answered": "répondues"
+    "answered": "répondues",
+    "deadline": "Heure limite : {{time}}"
   },
   "result": {
     "title": "Résultat",
@@ -168,5 +171,25 @@
     "TESTS_10": "10 tests réussis",
     "TECH_90": "90 % sur une techno",
     "PERFECT_SCORE": "Score parfait"
+  },
+  "public": {
+    "invalidLink": "Lien invalide ou expiré",
+    "name": "Nom complet",
+    "email": "Email",
+    "consent": "J'accepte que mes réponses soient transmises au recruteur pour évaluation.",
+    "start": "Commencer le test",
+    "submitted": "Test envoyé !",
+    "waitingResult": "Votre copie a été envoyée. Le recruteur vous communiquera le résultat.",
+    "score": "Votre score : {{score}}",
+    "error": "Une erreur est survenue. Vérifiez vos informations et réessayez."
+  },
+  "company": {
+    "results": "Résultats des candidats",
+    "exportCsv": "Exporter CSV",
+    "noResults": "Aucun candidat pour le moment.",
+    "candidate": "Candidat",
+    "status": "Statut",
+    "score": "Score",
+    "submittedAt": "Envoyé le"
   }
 }

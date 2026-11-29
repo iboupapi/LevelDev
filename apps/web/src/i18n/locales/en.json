@@ -105,7 +105,9 @@
       "GENERATING": "Generating",
       "READY": "Ready",
       "FAILED": "Failed"
-    }
+    },
+    "questions": "questions",
+    "question": "Question"
   },
   "attempt": {
     "title": "Test in progress",
@@ -119,7 +121,8 @@
     "confirmSubmit": "Are you sure? Your answers will be graded.",
     "expired": "Time is up.",
     "grading": "Grading in progress…",
-    "answered": "answered"
+    "answered": "answered",
+    "deadline": "Deadline: {{time}}"
   },
   "result": {
     "title": "Result",
@@ -168,5 +171,25 @@
     "TESTS_10": "10 graded tests",
     "TECH_90": "90% on a technology",
     "PERFECT_SCORE": "Perfect score"
+  },
+  "public": {
+    "invalidLink": "Invalid or expired link",
+    "name": "Full name",
+    "email": "Email",
+    "consent": "I agree my answers will be shared with the recruiter for evaluation.",
+    "start": "Start the test",
+    "submitted": "Test submitted!",
+    "waitingResult": "Your submission was sent. The recruiter will share the result.",
+    "score": "Your score: {{score}}",
+    "error": "Something went wrong. Check your details and try again."
+  },
+  "company": {
+    "results": "Candidate results",
+    "exportCsv": "Export CSV",
+    "noResults": "No candidates yet.",
+    "candidate": "Candidate",
+    "status": "Status",
+    "score": "Score",
+    "submittedAt": "Submitted"
   }
 }

@@ -1,0 +1,78 @@
+import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "../lib/api.js";
+import { Alert } from "../components/ui.js";
+
+interface ResultRow {
+  id: string;
+  candidateName: string;
+  candidateEmail: string;
+  status: string;
+  scorePercent: number | null;
+  startedAt: string;
+  submittedAt: string | null;
+}
+
+export function CompanyResultsPage() {
+  const { t } = useTranslation();
+  const { id = "" } = useParams<{ id: string }>();
+  const { data, error } = useQuery({
+    queryKey: ["company-results", id],
+    queryFn: () => apiFetch<ResultRow[]>(`/company/tests/${id}/results`),
+  });
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-10">
+        <Alert kind="error">{t("common.error")}</Alert>
+      </main>
+    );
+  }
+  if (!data) return <main className="p-8 text-center">{t("common.loading")}</main>;
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-10">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t("company.results")}</h1>
+        <a
+          href={`/api/v1/company/tests/${id}/export.csv`}
+          className="text-sm text-primary hover:underline"
+        >
+          {t("company.exportCsv")}
+        </a>
+      </div>
+      {data.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">{t("company.noResults")}</p>
+      ) : (
+        <table className="mt-4 w-full text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-muted-foreground">
+              <th className="py-2">{t("company.candidate")}</th>
+              <th>{t("company.status")}</th>
+              <th>{t("company.score")}</th>
+              <th>{t("company.submittedAt")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((r) => (
+              <tr key={r.id} className="border-b border-border">
+                <td className="py-2">
+                  <div className="font-medium">{r.candidateName}</div>
+                  <div className="text-xs text-muted-foreground">{r.candidateEmail}</div>
+                </td>
+                <td>{r.status}</td>
+                <td className="font-semibold">
+                  {r.scorePercent === null ? "—" : `${String(r.scorePercent)} %`}
+                </td>
+                <td className="text-xs text-muted-foreground">
+                  {r.submittedAt ? new Date(r.submittedAt).toLocaleString() : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </main>
+  );
+}

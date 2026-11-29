@@ -35,6 +35,12 @@ const ResultPage = lazy(() =>
 const ProgressPage = lazy(() =>
   import("./pages/ProgressPage.js").then((m) => ({ default: m.ProgressPage })),
 );
+const PublicTestPage = lazy(() =>
+  import("./pages/PublicTestPage.js").then((m) => ({ default: m.PublicTestPage })),
+);
+const CompanyResultsPage = lazy(() =>
+  import("./pages/CompanyResultsPage.js").then((m) => ({ default: m.CompanyResultsPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -108,6 +114,15 @@ export function App() {
                 element={
                   <RequireAuth>
                     <ProgressPage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/t/:token" element={<PublicTestPage />} />
+              <Route
+                path="/tests/:id/results"
+                element={
+                  <RequireAuth>
+                    <CompanyResultsPage />
                   </RequireAuth>
                 }
               />

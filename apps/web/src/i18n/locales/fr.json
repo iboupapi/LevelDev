@@ -147,7 +147,7 @@
     },
     "retest": "Refaire sur mes points faibles",
     "retestCreating": "Création du test ciblé…",
-    "xpEarned": "+{xp} XP",
+    "xpEarned": "+{{xp}} XP",
     "badgeUnlocked": "Badge débloqué"
   },
   "gamif": {

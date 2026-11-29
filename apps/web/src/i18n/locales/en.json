@@ -147,7 +147,7 @@
     },
     "retest": "Retake on my weak points",
     "retestCreating": "Creating targeted test…",
-    "xpEarned": "+{xp} XP",
+    "xpEarned": "+{{xp}} XP",
     "badgeUnlocked": "Badge unlocked"
   },
   "gamif": {
@@ -160,7 +160,7 @@
     "perTechno": "XP per technology",
     "scoreHistory": "Score history",
     "noData": "Finish a test to see your progress.",
-    "nextLevel": "Next level at {xp} XP"
+    "nextLevel": "Next level at {{xp}} XP"
   },
   "badgeNames": {
     "FIRST_TEST": "First test",

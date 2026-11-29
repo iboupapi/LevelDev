@@ -50,6 +50,12 @@ const CompanySharePage = lazy(() =>
 const CompanyAttemptPage = lazy(() =>
   import("./pages/CompanyAttemptPage.js").then((m) => ({ default: m.CompanyAttemptPage })),
 );
+const PrivacyPage = lazy(() =>
+  import("./pages/LegalPages.js").then((m) => ({ default: m.PrivacyPage })),
+);
+const TermsPage = lazy(() =>
+  import("./pages/LegalPages.js").then((m) => ({ default: m.TermsPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -151,6 +157,8 @@ export function App() {
                 }
               />
               <Route path="/t/:token" element={<PublicTestPage />} />
+              <Route path="/legal/privacy" element={<PrivacyPage />} />
+              <Route path="/legal/terms" element={<TermsPage />} />
               <Route
                 path="/tests/:id/results"
                 element={

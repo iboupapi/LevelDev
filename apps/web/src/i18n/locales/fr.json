@@ -230,5 +230,29 @@
     "publishedLocked": "Test publié : questions figées",
     "waitGeneration": "Génération en cours…",
     "empty": "Aucun test entreprise pour le moment."
+  },
+  "legal": {
+    "privacyTitle": "Politique de confidentialité",
+    "privacyIntro": "LevelDev est une plateforme de simulation d'entretiens techniques. Cette page décrit quelles données nous collectons et comment elles sont utilisées.",
+    "collectedTitle": "Données collectées",
+    "collectedAccount": "Comptes : nom, email, mot de passe (haché), rôle.",
+    "collectedCandidate": "Candidats anonymes : nom, email et réponses au test, transmises par le lien partagé par un recruteur.",
+    "collectedUsage": "Usage : tests créés, tentatives, scores et appels aux services IA nécessaires au fonctionnement.",
+    "useTitle": "Utilisation",
+    "useBody": "Les données servent uniquement à fournir le service : création et correction de tests, restitution des résultats au recruteur concerné, gamification pour les comptes candidats. Elles ne sont ni vendues ni partagées à des tiers à des fins commerciales.",
+    "retentionTitle": "Conservation et suppression",
+    "retentionBody": "Les tentatives anonymes sont purgées automatiquement après 12 mois. Vous pouvez demander la suppression de vos données à tout moment en nous contactant : nous les effacerons sous 30 jours.",
+    "rightsTitle": "Vos droits",
+    "rightsBody": "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'opposition et de suppression de vos données personnelles.",
+    "contactTitle": "Contact",
+    "contactBody": "Pour toute demande relative à vos données, écrivez-nous à l'adresse de contact indiquée sur la page de connexion.",
+    "termsTitle": "Conditions d'utilisation",
+    "termsIntro": "En utilisant LevelDev, vous acceptez les conditions suivantes.",
+    "serviceTitle": "Le service",
+    "serviceBody": "LevelDev génère des tests techniques par intelligence artificielle et corrige les tentatives. Les questions et corrections sont produites par un modèle automatique : elles peuvent contenir des erreurs. Le service est fourni en l'état, sans garantie d'exactitude.",
+    "recruiterTitle": "Espace recruteur",
+    "recruiterBody": "Le recruteur qui publie un test est responsable des données candidates qu'il collecte : il doit informer les candidats et ne partager le lien qu'avec des personnes concernées.",
+    "liabilityTitle": "Responsabilité",
+    "liabilityBody": "LevelDev ne saurait être tenu responsable des décisions de recrutement prises sur la base des scores affichés, ni des contenus générés par l'IA."
   }
 }

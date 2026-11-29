@@ -230,5 +230,29 @@
     "publishedLocked": "Published test: questions frozen",
     "waitGeneration": "Generating…",
     "empty": "No company tests yet."
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "privacyIntro": "LevelDev is a technical interview simulation platform. This page describes what data we collect and how it is used.",
+    "collectedTitle": "Data collected",
+    "collectedAccount": "Accounts: name, email, password (hashed), role.",
+    "collectedCandidate": "Anonymous candidates: name, email and test answers, submitted via a link shared by a recruiter.",
+    "collectedUsage": "Usage: created tests, attempts, scores and AI calls required for the service to work.",
+    "useTitle": "Use",
+    "useBody": "Data is used solely to provide the service: creating and grading tests, returning results to the relevant recruiter, gamification for candidate accounts. It is never sold or shared with third parties for commercial purposes.",
+    "retentionTitle": "Retention and deletion",
+    "retentionBody": "Anonymous attempts are automatically purged after 12 months. You may request deletion of your data at any time by contacting us: it will be erased within 30 days.",
+    "rightsTitle": "Your rights",
+    "rightsBody": "Under GDPR, you have the right to access, rectify, object to and delete your personal data.",
+    "contactTitle": "Contact",
+    "contactBody": "For any request regarding your data, contact us at the address shown on the login page.",
+    "termsTitle": "Terms of Service",
+    "termsIntro": "By using LevelDev you agree to the following terms.",
+    "serviceTitle": "The service",
+    "serviceBody": "LevelDev generates technical tests with AI and grades attempts. Questions and corrections are produced by an automated model: they may contain errors. The service is provided as is, without guarantee of accuracy.",
+    "recruiterTitle": "Recruiter space",
+    "recruiterBody": "The recruiter publishing a test is responsible for the candidate data they collect: they must inform candidates and share the link only with concerned people.",
+    "liabilityTitle": "Liability",
+    "liabilityBody": "LevelDev cannot be held responsible for hiring decisions based on displayed scores, nor for AI-generated content."
   }
 }

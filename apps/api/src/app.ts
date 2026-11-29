@@ -25,7 +25,10 @@ export function createApp() {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.WEB_ORIGIN,
+      // Liste blanche : WEB_ORIGIN accepte plusieurs origines séparées par des virgules.
+      origin: env.WEB_ORIGIN.split(",")
+        .map((o) => o.trim())
+        .filter(Boolean),
       credentials: true,
     }),
   );

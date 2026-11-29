@@ -14,6 +14,18 @@ function startOfToday(): Date {
   return d;
 }
 
+/** Plafond global d'appels LLM/jour : au-delà, message clair sans crash. */
+export async function assertLlmDailyCap(): Promise<void> {
+  const cap = getEnv().LLM_DAILY_CALL_CAP;
+  if (cap <= 0) return;
+  const callsToday = await prisma.llmCall.count({
+    where: { createdAt: { gte: startOfToday() } },
+  });
+  if (callsToday >= cap) {
+    throw AppError.quotaExceeded("service_sature_reessaie_demain");
+  }
+}
+
 export async function createPracticeTest(
   ownerId: string,
   input: CreateTestInput,
@@ -22,6 +34,7 @@ export async function createPracticeTest(
   if (input.kind !== "PRACTICE") {
     throw AppError.badRequest("kind_company_not_available_yet");
   }
+  await assertLlmDailyCap();
 
   // Quota journalier : les tests FAILED ne consomment pas de quota.
   const usedToday = await prisma.test.count({

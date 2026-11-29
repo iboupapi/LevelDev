@@ -12,6 +12,7 @@ import { generateQuestions, type GenerateJsonFn } from "../tests/question-genera
 import type { GenerationOutput } from "@leveldev/shared";
 import { LLM_LIMITS } from "@leveldev/shared";
 import { gradeAttempt } from "../attempts/grading.service.js";
+import { assertLlmDailyCap } from "../tests/tests.service.js";
 import type { QuestionSpec, TechAllocation } from "../llm/prompts/generate.js";
 
 function sha256(value: string): string {
@@ -38,6 +39,7 @@ function assertEditable(test: { isPublished: boolean }): void {
 
 export async function createCompanyTest(ownerId: string, input: CreateTestInput) {
   if (input.kind !== "COMPANY") throw AppError.badRequest("kind_must_be_company");
+  await assertLlmDailyCap();
 
   // Organisation paresseuse : une par propriétaire.
   const organization = await prisma.organization.upsert({

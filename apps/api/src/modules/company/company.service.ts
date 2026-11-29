@@ -344,23 +344,39 @@ export async function exportResultsCsv(ownerId: string, testId: string): Promise
     where: { testId },
     orderBy: { scorePercent: { sort: "desc", nulls: "last" } },
   });
-  const header = "name,email,status,score_percent,started_at,submitted_at";
+  const isFr = test.language !== "en";
+  const header = isFr
+    ? "nom;email;statut;score_pourcent;debut;fin"
+    : "name;email;status;score_percent;started_at;submitted_at";
+  const statusLabel = (s: string) =>
+    isFr
+      ? ({
+          IN_PROGRESS: "en cours",
+          SUBMITTED: "envoyé",
+          GRADING: "correction",
+          GRADED: "corrigé",
+          EXPIRED: "expiré",
+        }[s] ?? s)
+      : s;
   const rows = attempts.map((a) =>
     [
-      csvCell(a.candidateName),
-      csvCell(a.candidateEmail),
-      a.status,
-      a.scorePercent === null ? "" : String(a.scorePercent),
+      a.candidateName,
+      a.candidateEmail,
+      statusLabel(a.status),
+      a.scorePercent === null ? "" : String(a.scorePercent).replace(".", ","),
       a.startedAt.toISOString(),
       a.submittedAt?.toISOString() ?? "",
-    ].join(","),
+    ]
+      .map(csvCell)
+      .join(";"),
   );
   const title = test.title ?? testId;
-  return `# ${csvCell(title)}\n${header}\n${rows.join("\n")}\n`;
+  // BOM UTF-8 pour qu'Excel affiche correctement les accents.
+  return `\uFEFF# ${csvCell(title)}\n${header}\n${rows.join("\n")}\n`;
 }
 
 function csvCell(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  return `"${value.replace(/"/g, '""')}"`;
 }
 
 // ---------- Côté public (candidat anonyme) ----------

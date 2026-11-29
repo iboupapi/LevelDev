@@ -16,3 +16,4 @@ test-results/
 
 # eval:prompts output
 apps/api/eval-output/
+vite.config.ts.timestamp-*.mjs

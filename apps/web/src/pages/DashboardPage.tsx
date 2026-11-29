@@ -1,6 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import type { AttemptListItemDto, TestDto } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
+import { apiFetch } from "../lib/api.js";
 import { Alert, Button } from "../components/ui.js";
 
 export function DashboardPage() {
@@ -8,13 +11,26 @@ export function DashboardPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const { data: tests } = useQuery({
+    queryKey: ["my-tests"],
+    queryFn: () => apiFetch<TestDto[]>("/tests"),
+    refetchInterval: (query) =>
+      query.state.data?.some((x) => x.status === "GENERATING") ? 4000 : false,
+  });
+  const { data: attempts } = useQuery({
+    queryKey: ["my-attempts"],
+    queryFn: () => apiFetch<AttemptListItemDto[]>("/attempts"),
+  });
+
   const onLogout = async () => {
     await logout();
     navigate("/", { replace: true });
   };
 
+  const attemptByTest = new Map((attempts ?? []).map((a) => [a.testId, a]));
+
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto max-w-4xl px-4 py-10">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t("dashboard.title")}</h1>
@@ -22,13 +38,104 @@ export function DashboardPage() {
             {user?.name} · {user?.email}
           </p>
         </div>
-        <Button variant="secondary" onClick={() => void onLogout()}>
-          {t("auth.logout")}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => {
+              navigate("/tests/new");
+            }}
+          >
+            {t("nav.newTest")}
+          </Button>
+          <Button variant="secondary" onClick={() => void onLogout()}>
+            {t("auth.logout")}
+          </Button>
+        </div>
       </header>
 
+      <section className="mt-8">
+        <h2 className="font-semibold">{t("tests.myTests")}</h2>
+        {!tests || tests.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">{t("tests.empty")}</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {tests.map((test) => {
+              const attempt = attemptByTest.get(test.id);
+              return (
+                <li
+                  key={test.id}
+                  className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+                >
+                  <div>
+                    <Link to={`/tests/${test.id}`} className="font-medium hover:underline">
+                      {test.title}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                      {t(`levels.${test.level}`)} · {test.questionCount} questions ·{" "}
+                      {test.technologies.map((x) => x.label).join(", ")}
+                      {test.myBestScore !== null ? ` · ${String(test.myBestScore)} %` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-muted-foreground">
+                      {t(`tests.status.${test.status}`)}
+                    </span>
+                    {attempt &&
+                    ["SUBMITTED", "GRADING", "GRADED", "EXPIRED"].includes(attempt.status) ? (
+                      <Link
+                        to={`/attempts/${attempt.id}/result`}
+                        className="text-sm text-primary hover:underline"
+                      >
+                        {t("tests.viewResult")}
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {attempts && attempts.length > 0 ? (
+        <section className="mt-8">
+          <h2 className="font-semibold">{t("tests.myAttempts")}</h2>
+          <ul className="mt-3 space-y-2">
+            {attempts.map((a) => (
+              <li
+                key={a.id}
+                className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+              >
+                <div>
+                  <span className="font-medium">{a.testTitle}</span>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(a.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold">
+                    {a.scorePercent !== null ? `${String(a.scorePercent)} %` : a.status}
+                  </span>
+                  {a.status === "GRADED" || a.status === "EXPIRED" ? (
+                    <Link
+                      to={`/attempts/${a.id}/result`}
+                      className="text-sm text-primary hover:underline"
+                    >
+                      {t("tests.viewResult")}
+                    </Link>
+                  ) : a.status === "IN_PROGRESS" ? (
+                    <Link to={`/attempts/${a.id}`} className="text-sm text-primary hover:underline">
+                      {t("tests.resume")}
+                    </Link>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="mt-8">
-        <Alert kind="info">{t("dashboard.comingSoon")}</Alert>
+        <Alert kind="info">{t("landing.features.progress")}</Alert>
       </div>
     </main>
   );

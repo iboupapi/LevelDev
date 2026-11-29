@@ -14,6 +14,51 @@ interface BatchSpecEntry {
 
 const FIXED_USAGE: Usage = { inputTokens: 1200, outputTokens: 800 };
 
+// Sous-thèmes variés pour que les prompts factices ne soient pas dédupliqués.
+const FAKE_TOPICS = [
+  "closures",
+  "promesses",
+  "événements",
+  "prototype",
+  "asynchrone",
+  "mémoïsation",
+  "debounce",
+  "immutabilité",
+  "générateurs",
+  "modules",
+  "typage",
+  "tests",
+  "erreurs",
+  "cache",
+  "files d'attente",
+  "rendu",
+  "état",
+  "routing",
+  "hooks",
+  "sécurité",
+];
+
+function topicFor(id: number): string {
+  return FAKE_TOPICS[id % FAKE_TOPICS.length] ?? "generic";
+}
+
+const MCQ_SINGLE_TEMPLATES = [
+  "quelle est la bonne pratique principale ?",
+  "que doit-on privilégier dans ce contexte ?",
+  "laquelle de ces affirmations est correcte ?",
+  "quel comportement est attendu ?",
+];
+const MCQ_MULTI_TEMPLATES = [
+  "sélectionnez les deux bonnes réponses.",
+  "cochez les deux affirmations exactes.",
+  "identifiez les deux options valides.",
+];
+const OPEN_TEMPLATES = [
+  "expliquez le concept et donnez un exemple.",
+  "décrivez le fonctionnement et ses limites.",
+  "comparez les approches possibles et justifiez.",
+];
+
 let counter = 0;
 
 function nextId(): number {
@@ -21,13 +66,13 @@ function nextId(): number {
   return counter;
 }
 
-function buildMcqSingle(spec: BatchSpecEntry, salt: string): GeneratedQuestion {
+function buildMcqSingle(spec: BatchSpecEntry): GeneratedQuestion {
   const id = nextId();
   return {
     type: QuestionType.MCQ_SINGLE,
     technoSlug: spec.technoSlug,
     difficulty: spec.targetDifficulty as 1 | 2 | 3 | 4 | 5,
-    prompt: `Question factice ${String(id)} sur ${spec.technoSlug} (${salt}) : quelle est la bonne pratique principale ?`,
+    prompt: `Question factice ${String(id)} sur ${spec.technoSlug}/${topicFor(id)} : ${MCQ_SINGLE_TEMPLATES[id % MCQ_SINGLE_TEMPLATES.length] ?? ""}`,
     options: [
       { id: "a", text: "Option correcte A" },
       { id: "b", text: "Option plausible B" },
@@ -39,13 +84,13 @@ function buildMcqSingle(spec: BatchSpecEntry, salt: string): GeneratedQuestion {
   };
 }
 
-function buildMcqMulti(spec: BatchSpecEntry, salt: string): GeneratedQuestion {
+function buildMcqMulti(spec: BatchSpecEntry): GeneratedQuestion {
   const id = nextId();
   return {
     type: QuestionType.MCQ_MULTI,
     technoSlug: spec.technoSlug,
     difficulty: spec.targetDifficulty as 1 | 2 | 3 | 4 | 5,
-    prompt: `Question multiple factice ${String(id)} sur ${spec.technoSlug} (${salt}) : sélectionnez les deux bonnes réponses.`,
+    prompt: `Question multiple factice ${String(id)} sur ${spec.technoSlug}/${topicFor(id)} : ${MCQ_MULTI_TEMPLATES[id % MCQ_MULTI_TEMPLATES.length] ?? ""}`,
     options: [
       { id: "a", text: "Bonne réponse 1" },
       { id: "b", text: "Bonne réponse 2" },
@@ -58,13 +103,13 @@ function buildMcqMulti(spec: BatchSpecEntry, salt: string): GeneratedQuestion {
   };
 }
 
-function buildOpen(spec: BatchSpecEntry, salt: string): GeneratedQuestion {
+function buildOpen(spec: BatchSpecEntry): GeneratedQuestion {
   const id = nextId();
   return {
     type: QuestionType.OPEN,
     technoSlug: spec.technoSlug,
     difficulty: spec.targetDifficulty as 1 | 2 | 3 | 4 | 5,
-    prompt: `Question ouverte factice ${String(id)} sur ${spec.technoSlug} (${salt}) : expliquez le concept et donnez un exemple.`,
+    prompt: `Question ouverte factice ${String(id)} sur ${spec.technoSlug}/${topicFor(id)} : ${OPEN_TEMPLATES[id % OPEN_TEMPLATES.length] ?? ""}`,
     codeSnippet: "// exemple de code\nfunction example() { return 42; }",
     codeLanguage: "typescript",
     rubric: [
@@ -90,15 +135,14 @@ function buildFakeQuestions(user: string): GeneratedQuestion[] {
   if (specs.length === 0) {
     specs = [{ technoSlug: "generic", type: QuestionType.MCQ_SINGLE, targetDifficulty: 3 }];
   }
-  const salt = String(nextId());
   return specs.map((spec) => {
     switch (spec.type) {
       case QuestionType.MCQ_MULTI:
-        return buildMcqMulti(spec, salt);
+        return buildMcqMulti(spec);
       case QuestionType.OPEN:
-        return buildOpen(spec, salt);
+        return buildOpen(spec);
       default:
-        return buildMcqSingle(spec, salt);
+        return buildMcqSingle(spec);
     }
   });
 }

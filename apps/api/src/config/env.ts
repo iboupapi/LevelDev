@@ -21,6 +21,7 @@ const envSchema = z.object({
   LLM_MODEL_GRADING: z.string().default("claude-haiku-5-5"),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(60_000),
   LLM_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(3),
+  LLM_GENERATION_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
   EMAIL_PROVIDER_KEY: z.string().optional().default(""),
   EMAIL_FROM: z.string().default("LevelDev <no-reply@leveldev.app>"),
   SENTRY_DSN: z.string().optional().default(""),

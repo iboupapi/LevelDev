@@ -84,6 +84,16 @@ enum LlmPurpose {
   @@map("llm_purpose")
 }
 
+enum ReportReason {
+  WRONG_ANSWER
+  AMBIGUOUS
+  TOO_EASY
+  TOO_HARD
+  BADLY_WRITTEN
+
+  @@map("report_reason")
+}
+
 enum TechnologyCategory {
   language
   framework
@@ -110,6 +120,7 @@ model User {
   refreshTokens     RefreshToken[]
   passwordResets    PasswordResetToken[]
   tests             Test[]        @relation("TestOwner")
+  questionReports   QuestionReport[]
 
   @@map("users")
 }
@@ -165,6 +176,7 @@ model Test {
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   questions    TestQuestion[]
   attempts     Attempt[]
+  reports      QuestionReport[]
 
   @@index([ownerId, createdAt(sort: Desc)])
   @@map("tests")
@@ -191,9 +203,28 @@ model TestQuestion {
 
   test     Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
   answers  Answer[]
+  reports  QuestionReport[]
 
   @@index([testId, position])
   @@map("test_questions")
+}
+
+model QuestionReport {
+  id         String       @id @default(uuid()) @db.Uuid
+  questionId String       @map("question_id") @db.Uuid
+  testId     String       @map("test_id") @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  reason     ReportReason
+  comment    String?      @db.Text
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  question TestQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  test     Test         @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, userId])
+  @@index([testId])
+  @@map("question_reports")
 }
 
 model Attempt {

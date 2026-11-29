@@ -20,6 +20,18 @@ const ResetPasswordPage = lazy(() =>
 const DashboardPage = lazy(() =>
   import("./pages/DashboardPage.js").then((m) => ({ default: m.DashboardPage })),
 );
+const TestNewPage = lazy(() =>
+  import("./pages/TestNewPage.js").then((m) => ({ default: m.TestNewPage })),
+);
+const TestDetailPage = lazy(() =>
+  import("./pages/TestDetailPage.js").then((m) => ({ default: m.TestDetailPage })),
+);
+const AttemptPage = lazy(() =>
+  import("./pages/AttemptPage.js").then((m) => ({ default: m.AttemptPage })),
+);
+const ResultPage = lazy(() =>
+  import("./pages/ResultPage.js").then((m) => ({ default: m.ResultPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,6 +65,38 @@ export function App() {
                 element={
                   <RequireAuth>
                     <DashboardPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/tests/new"
+                element={
+                  <RequireAuth>
+                    <TestNewPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/tests/:id"
+                element={
+                  <RequireAuth>
+                    <TestDetailPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/attempts/:attemptId"
+                element={
+                  <RequireAuth>
+                    <AttemptPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/attempts/:attemptId/result"
+                element={
+                  <RequireAuth>
+                    <ResultPage />
                   </RequireAuth>
                 }
               />

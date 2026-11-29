@@ -12,6 +12,8 @@ export default defineConfig({
       JWT_ACCESS_SECRET: "test-access-secret-min-32-characters!!",
       JWT_REFRESH_SECRET: "test-refresh-secret-min-32-characters!!",
       WEB_ORIGIN: "http://localhost:5173",
+      LLM_API_KEY: "",
+      ANTHROPIC_API_KEY: "",
     },
   },
 });

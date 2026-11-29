@@ -100,3 +100,9 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
 export function notFoundHandler(_req: Request, res: Response): void {
   res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } });
 }
+
+/** Id de l'utilisateur authentifié — à utiliser après `authenticate`. */
+export function userId(req: Request): string {
+  if (!req.user) throw AppError.unauthorized();
+  return req.user.id;
+}

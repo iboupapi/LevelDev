@@ -9,6 +9,7 @@ import type { LlmClient } from "../llm/llm.client.js";
 import { buildQuestionSpecs } from "./generation-plan.js";
 import { generateQuestions, type GenerateJsonFn } from "./question-generator.js";
 import { testsRepository } from "./tests.repository.js";
+import { reportsRepository } from "../reports/reports.repository.js";
 
 export interface RunGenerationParams {
   testId: string;
@@ -47,6 +48,8 @@ export async function runTestGeneration(params: RunGenerationParams): Promise<vo
       const prompts = await testsRepository.recentPromptsForUser(params.ownerId, tech.slug);
       avoidPrompts.push(...prompts);
     }
+    // Questions signalées par l'utilisateur : jamais reproposées.
+    avoidPrompts.push(...(await reportsRepository.reportedPromptsForUser(params.ownerId)));
 
     const callLlm: GenerateJsonFn<GenerationOutput> = (opts) =>
       callLlmLogged(llm, opts, llmContext);

@@ -115,6 +115,28 @@ export const testsRepository = {
     });
   },
 
+  listByOwner(ownerId: string, take = 50): Promise<Test[]> {
+    return prisma.test.findMany({
+      where: { ownerId, archivedAt: null },
+      orderBy: { createdAt: "desc" },
+      take,
+    });
+  },
+
+  resetForRetry(testId: string): Promise<Test> {
+    return prisma.test.update({
+      where: { id: testId },
+      data: { status: "GENERATING" },
+    });
+  },
+
+  archive(testId: string): Promise<Test> {
+    return prisma.test.update({
+      where: { id: testId },
+      data: { archivedAt: new Date() },
+    });
+  },
+
   /** 30 derniers prompts courts d'un utilisateur pour une techno (anti-répétition). */
   async recentPromptsForUser(userId: string, technoSlug: string, limit = 30): Promise<string[]> {
     const tests = await prisma.test.findMany({

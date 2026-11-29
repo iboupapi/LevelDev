@@ -255,6 +255,8 @@ model LlmCall {
   outputTokens  Int        @map("output_tokens")
   latencyMs     Int        @map("latency_ms")
   status        String // ok | error
+  costUsd       Float?     @map("cost_usd")
+  promptVersion String?    @map("prompt_version")
   testId        String?    @map("test_id") @db.Uuid
   attemptId     String?    @map("attempt_id") @db.Uuid
   errorMessage  String?    @map("error_message")

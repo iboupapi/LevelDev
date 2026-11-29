@@ -13,3 +13,6 @@ test-results/
 
 # Devin local config
 .devin/config.local.json
+
+# eval:prompts output
+apps/api/eval-output/

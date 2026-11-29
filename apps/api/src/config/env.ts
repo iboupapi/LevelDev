@@ -14,7 +14,7 @@ const envSchema = z.object({
   JWT_ACCESS_TTL: z.string().default("15m"),
   JWT_REFRESH_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   ANTHROPIC_API_KEY: z.string().optional().default(""),
-  LLM_MODEL_GENERATION: z.string().default("claude-sonnet-5-5"),
+  LLM_MODEL_GENERATION: z.string().default("claude-haiku-5-5"),
   LLM_MODEL_GRADING: z.string().default("claude-haiku-5-5"),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(60_000),
   LLM_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(3),

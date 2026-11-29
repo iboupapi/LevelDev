@@ -41,6 +41,26 @@ export const LLM_LIMITS = {
   GRADING_TIMEOUT_MS: 60_000,
   MAX_VALIDATION_RETRIES: 2,
   PROMPT_VERSION: "1.0.0",
+  // Plafonds de tokens par appel (coût).
+  MAX_TOKENS: {
+    GENERATE: 6000,
+    GRADE: 1200,
+    SUMMARY: 2000,
+  } as const,
+  TEMPERATURE: {
+    GENERATE: 0.7,
+    GRADE: 0,
+    SUMMARY: 0.3,
+  } as const,
+} as const;
+
+// Fourchettes de difficulté (1-5) attendues par niveau — contrôle métier.
+export const LEVEL_DIFFICULTY_RANGE: Record<string, { min: number; max: number }> = {
+  BEGINNER: { min: 1, max: 2 },
+  JUNIOR: { min: 2, max: 3 },
+  MID: { min: 2, max: 4 },
+  SENIOR: { min: 3, max: 5 },
+  LEAD: { min: 4, max: 5 },
 } as const;
 
 export const ATTEMPT_EVENTS = {

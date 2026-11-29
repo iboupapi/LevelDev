@@ -8,6 +8,7 @@ import { requestIdMiddleware, errorHandler, notFoundHandler } from "./common/htt
 import { logger } from "./common/logger.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { technologiesRouter } from "./modules/technologies/technologies.routes.js";
 import { API_PREFIX } from "@leveldev/shared";
 
 export function createApp() {
@@ -41,6 +42,7 @@ export function createApp() {
 
   app.use(`${API_PREFIX}/health`, healthRouter);
   app.use(`${API_PREFIX}/auth`, authRouter);
+  app.use(`${API_PREFIX}/technologies`, technologiesRouter);
   app.get("/health", (_req, res) => {
     res.redirect(301, `${API_PREFIX}/health`);
   });

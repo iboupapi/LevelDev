@@ -8,6 +8,20 @@ export const LIMITS = {
   llm: LLM_LIMITS,
 } as const;
 
+// Tarifs LLM en $ par million de tokens (entrée / sortie).
+// Source : tarifs Anthropic au moment de l'écriture — à mettre à jour si besoin.
+export const MODEL_PRICING_PER_MTOK: Record<string, { input: number; output: number }> = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-sonnet-5-5": { input: 2.0, output: 10.0 },
+};
+
+const FALLBACK_PRICING = { input: 0.1, output: 0.5 };
+
+export function estimateCostUsd(model: string, inputTokens: number, outputTokens: number): number {
+  const pricing = MODEL_PRICING_PER_MTOK[model] ?? FALLBACK_PRICING;
+  return (inputTokens * pricing.input + outputTokens * pricing.output) / 1_000_000;
+}
+
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,

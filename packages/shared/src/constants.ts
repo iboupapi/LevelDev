@@ -8,8 +8,7 @@ export const LEVEL_DESCRIPTORS: Record<string, string> = {
   MID: "design, testing, error handling, basic performance, indexing, API design.",
   SENIOR:
     "architecture trade-offs, concurrency, scalability, observability, security, code review.",
-  LEAD:
-    "system design, migrations, reliability and incidents, costs, technical decisions at team scale.",
+  LEAD: "system design, migrations, reliability and incidents, costs, technical decisions at team scale.",
 } as const;
 
 export const TEST_LIMITS = {

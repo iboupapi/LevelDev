@@ -91,8 +91,4 @@ export const LlmPurpose = {
   SUMMARY: "SUMMARY",
 } as const;
 export type LlmPurpose = (typeof LlmPurpose)[keyof typeof LlmPurpose];
-export const llmPurposeSchema = z.enum([
-  LlmPurpose.GENERATE,
-  LlmPurpose.GRADE,
-  LlmPurpose.SUMMARY,
-]);
+export const llmPurposeSchema = z.enum([LlmPurpose.GENERATE, LlmPurpose.GRADE, LlmPurpose.SUMMARY]);

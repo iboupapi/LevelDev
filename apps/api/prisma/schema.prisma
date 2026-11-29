@@ -108,6 +108,7 @@ model User {
   ownedOrganization Organization? @relation("OrganizationOwner")
   attempts          Attempt[]
   refreshTokens     RefreshToken[]
+  passwordResets    PasswordResetToken[]
   tests             Test[]        @relation("TestOwner")
 
   @@map("users")
@@ -263,6 +264,20 @@ model LlmCall {
   @@index([attemptId])
   @@index([createdAt])
   @@map("llm_calls")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
 
 model RefreshToken {

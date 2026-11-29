@@ -33,9 +33,32 @@
     "email": "Email",
     "password": "Mot de passe",
     "name": "Nom",
+    "role": "Je suis",
+    "roleCandidate": "Candidat",
+    "roleRecruiter": "Recruteur",
     "forgotPassword": "Mot de passe oublié ?",
+    "sendResetLink": "Envoyer le lien de réinitialisation",
+    "resetEmailSent": "Si un compte existe pour cet email, vous allez recevoir un lien de réinitialisation.",
+    "backToLogin": "Retour à la connexion",
+    "resetPassword": "Nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordResetDone": "Mot de passe réinitialisé. Vous pouvez vous connecter.",
     "noAccount": "Pas encore de compte ?",
-    "hasAccount": "Déjà un compte ?"
+    "hasAccount": "Déjà un compte ?",
+    "errors": {
+      "invalidCredentials": "Email ou mot de passe incorrect.",
+      "emailTaken": "Un compte existe déjà avec cet email.",
+      "rateLimited": "Trop de tentatives. Réessayez dans une minute.",
+      "validation": "Certaines informations sont invalides.",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "invalidResetToken": "Lien de réinitialisation invalide ou expiré.",
+      "generic": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "comingSoon": "Les tests d'entraînement arrivent bientôt (prochain sprint)."
   },
   "nav": {
     "dashboard": "Tableau de bord",

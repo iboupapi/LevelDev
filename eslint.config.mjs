@@ -65,11 +65,7 @@ export default tseslint.config(
   },
   {
     // Config/tooling files not covered by a tsconfig project
-    files: [
-      "**/*.config.{js,mjs,cjs,ts}",
-      "**/prisma/seed.ts",
-      "eslint.config.mjs",
-    ],
+    files: ["**/*.config.{js,mjs,cjs,ts}", "**/prisma/seed.ts", "eslint.config.mjs"],
     extends: [tseslint.configs.disableTypeChecked],
   },
   eslintConfigPrettier,

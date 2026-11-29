@@ -29,6 +29,7 @@ export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   name: z.string().trim().min(1).max(100),
+  role: z.enum(["CANDIDATE", "RECRUITER"]).default("CANDIDATE"),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -43,6 +44,26 @@ export const resetPasswordSchema = z.object({
   token: z.string().min(10).max(200),
   password: passwordSchema,
 });
+export const resetPasswordRequestSchema = z.object({ token: z.string().min(10).max(200) });
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+// ---------- Auth DTOs ----------
+export const publicUserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  name: z.string(),
+  role: z.enum(["CANDIDATE", "RECRUITER", "ADMIN"]),
+  locale: z.string(),
+  emailVerified: z.boolean(),
+});
+export type PublicUser = z.infer<typeof publicUserSchema>;
+
+export const authResponseSchema = z.object({
+  accessToken: z.string(),
+  user: publicUserSchema,
+});
+export type AuthResponse = z.infer<typeof authResponseSchema>;
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(128),
   newPassword: passwordSchema,

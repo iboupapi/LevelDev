@@ -33,9 +33,32 @@
     "email": "Email",
     "password": "Password",
     "name": "Name",
+    "role": "I am",
+    "roleCandidate": "Candidate",
+    "roleRecruiter": "Recruiter",
     "forgotPassword": "Forgot password?",
+    "sendResetLink": "Send reset link",
+    "resetEmailSent": "If an account exists for this email, you will receive a reset link.",
+    "backToLogin": "Back to log in",
+    "resetPassword": "New password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "passwordResetDone": "Password reset. You can log in now.",
     "noAccount": "No account yet?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "emailTaken": "An account already exists with this email.",
+      "rateLimited": "Too many attempts. Try again in a minute.",
+      "validation": "Some information is invalid.",
+      "passwordMismatch": "Passwords do not match.",
+      "invalidResetToken": "Invalid or expired reset link.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "comingSoon": "Practice tests are coming soon (next sprint)."
   },
   "nav": {
     "dashboard": "Dashboard",

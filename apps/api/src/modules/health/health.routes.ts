@@ -6,7 +6,7 @@ import { getEnv } from "../../config/env.js";
 export const healthRouter = Router();
 
 healthRouter.get(
-  "/health",
+  "/",
   asyncHandler(async (_req, res) => {
     const dbOk = await checkDbConnection();
     ok(res, {

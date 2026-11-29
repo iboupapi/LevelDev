@@ -7,6 +7,7 @@ import { getEnv } from "./config/env.js";
 import { requestIdMiddleware, errorHandler, notFoundHandler } from "./common/http.js";
 import { logger } from "./common/logger.js";
 import { healthRouter } from "./modules/health/health.routes.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
 import { API_PREFIX } from "@leveldev/shared";
 
 export function createApp() {
@@ -38,7 +39,8 @@ export function createApp() {
   });
   app.use(globalLimiter);
 
-  app.use(API_PREFIX, healthRouter);
+  app.use(`${API_PREFIX}/health`, healthRouter);
+  app.use(`${API_PREFIX}/auth`, authRouter);
   app.get("/health", (_req, res) => {
     res.redirect(301, `${API_PREFIX}/health`);
   });

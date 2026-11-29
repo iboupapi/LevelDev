@@ -12,6 +12,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.9",
     "@leveldev/shared": "workspace:*",
     "@tanstack/react-query": "^5.62.11",
     "i18next": "^24.2.0",

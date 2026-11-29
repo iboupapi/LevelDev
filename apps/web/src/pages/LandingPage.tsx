@@ -13,9 +13,7 @@ export function LandingPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-        {t("landing.title")}
-      </h1>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{t("landing.title")}</h1>
       <p className="mt-4 max-w-xl text-lg text-muted-foreground">{t("landing.subtitle")}</p>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">

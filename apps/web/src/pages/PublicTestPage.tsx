@@ -52,7 +52,7 @@ export function PublicTestPage() {
     try {
       const res = await apiFetch<{ attemptToken: string }>(`/public/tests/${token}/attempts`, {
         method: "POST",
-        body: JSON.stringify({ name, email, consent }),
+        body: { name, email, consent },
       });
       setAttemptToken(res.attemptToken);
     } catch {
@@ -77,9 +77,7 @@ export function PublicTestPage() {
     await apiFetch(`/public/attempts/current/questions/${qid}/answer`, {
       method: "PUT",
       bearerToken: attemptToken ?? undefined,
-      body: JSON.stringify(
-        q?.type === "OPEN" ? { textAnswer: a.text } : { selectedOptionIds: a.sel },
-      ),
+      body: q?.type === "OPEN" ? { textAnswer: a.text } : { selectedOptionIds: a.sel },
     });
   };
 

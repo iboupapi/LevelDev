@@ -289,8 +289,14 @@ function renderMarkdown(c: EvalCase, questions: GeneratedQuestion[]): string {
 
 async function main() {
   const env = getEnv();
-  if (!env.ANTHROPIC_API_KEY) {
-    console.error("ANTHROPIC_API_KEY manquante dans .env — impossible de lancer eval:prompts.");
+  const hasCredentials =
+    env.LLM_PROVIDER === "openai-compatible"
+      ? Boolean(env.LLM_BASE_URL && env.LLM_API_KEY)
+      : Boolean(env.ANTHROPIC_API_KEY);
+  if (!hasCredentials) {
+    console.error(
+      `Credentials LLM manquantes pour LLM_PROVIDER=${env.LLM_PROVIDER} — impossible de lancer eval:prompts.`,
+    );
     process.exit(1);
   }
   const llm = getRealLlmClient();

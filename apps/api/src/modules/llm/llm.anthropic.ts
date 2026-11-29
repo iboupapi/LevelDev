@@ -8,24 +8,10 @@ import {
   type LlmClient,
   type LlmResult,
 } from "./llm.client.js";
+import { extractJson } from "./llm.json.js";
 
 const MAX_RETRIES = 2;
 const BASE_BACKOFF_MS = 500;
-
-function extractJson(text: string): unknown {
-  // Tolère un éventuel bloc ```json ... ``` autour du JSON.
-  const cleaned = text.replace(/```(?:json)?/gi, "").trim();
-  const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start === -1 || end === -1 || end <= start) {
-    throw new LlmValidationError("No JSON object found in LLM response", text.slice(0, 500));
-  }
-  try {
-    return JSON.parse(cleaned.slice(start, end + 1)) as unknown;
-  } catch {
-    throw new LlmValidationError("LLM response is not valid JSON", text.slice(0, 500));
-  }
-}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

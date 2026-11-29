@@ -1,20 +1,36 @@
 import { getEnv } from "../../config/env.js";
 import { LlmError, type LlmClient } from "./llm.client.js";
 import { AnthropicLlmClient } from "./llm.anthropic.js";
+import { OpenAiCompatibleLlmClient } from "./llm.openai.js";
 import { FakeLlmClient } from "./llm.fake.js";
 
 let cached: LlmClient | null = null;
 
 /**
- * Retourne le client LLM par défaut : Anthropic si une clé est configurée,
- * FakeLlmClient sinon (dev sans clé — jamais de crash).
+ * Construit le client LLM réel selon LLM_PROVIDER :
+ * - "anthropic" → AnthropicLlmClient (ANTHROPIC_API_KEY)
+ * - "openai-compatible" → OpenAiCompatibleLlmClient (LLM_BASE_URL + LLM_API_KEY)
+ * Retourne null si le provider choisi n'a pas ses credentials.
+ */
+export function buildRealLlmClient(): LlmClient | null {
+  const env = getEnv();
+  switch (env.LLM_PROVIDER) {
+    case "openai-compatible":
+      return env.LLM_BASE_URL && env.LLM_API_KEY
+        ? new OpenAiCompatibleLlmClient({ baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY })
+        : null;
+    case "anthropic":
+      return env.ANTHROPIC_API_KEY ? new AnthropicLlmClient(env.ANTHROPIC_API_KEY) : null;
+  }
+}
+
+/**
+ * Retourne le client LLM par défaut : le provider réel configuré si ses
+ * credentials sont présents, FakeLlmClient sinon (dev sans clé — jamais de crash).
  */
 export function getLlmClient(): LlmClient {
   if (cached) return cached;
-  const env = getEnv();
-  cached = env.ANTHROPIC_API_KEY
-    ? new AnthropicLlmClient(env.ANTHROPIC_API_KEY)
-    : new FakeLlmClient();
+  cached = buildRealLlmClient() ?? new FakeLlmClient();
   return cached;
 }
 
@@ -23,13 +39,13 @@ export function setLlmClient(client: LlmClient): void {
   cached = client;
 }
 
-/** Client réel Anthropic — à n'utiliser que dans eval:prompts. */
+/** Client réel — à n'utiliser que dans eval:prompts. */
 export function getRealLlmClient(): LlmClient {
-  const env = getEnv();
-  if (!env.ANTHROPIC_API_KEY) {
-    throw new LlmError("ANTHROPIC_API_KEY is required for real LLM calls", false);
+  const client = buildRealLlmClient();
+  if (!client) {
+    throw new LlmError(`LLM credentials missing for provider "${getEnv().LLM_PROVIDER}"`, false);
   }
-  return new AnthropicLlmClient(env.ANTHROPIC_API_KEY);
+  return client;
 }
 
 export function modelForPurpose(purpose: "GENERATE" | "GRADE" | "SUMMARY"): string {

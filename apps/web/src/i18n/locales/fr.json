@@ -160,7 +160,7 @@
     "perTechno": "XP par technologie",
     "scoreHistory": "Historique des scores",
     "noData": "Terminez un test pour voir votre progression.",
-    "nextLevel": "Prochain niveau à {xp} XP"
+    "nextLevel": "Prochain niveau à {{xp}} XP"
   },
   "badgeNames": {
     "FIRST_TEST": "Premier test",

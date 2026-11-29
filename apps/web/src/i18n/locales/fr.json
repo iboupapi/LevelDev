@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "LevelDev",
+    "tagline": "Entraînez-vous aux entretiens techniques, propulsez votre carrière."
+  },
+  "landing": {
+    "title": "Maîtrisez vos entretiens techniques",
+    "subtitle": "Des tests générés par IA, adaptés à vos technologies et à votre niveau. Feedback immédiat et plan de révision personnalisé.",
+    "ctaCandidate": "Commencer à m'entraîner",
+    "ctaRecruiter": "Recruter avec LevelDev",
+    "features": {
+      "personalized": "Tests générés par IA, jamais identiques",
+      "feedback": "Correction détaillée et plan de révision",
+      "progress": "Suivi de progression par technologie",
+      "hiring": "Tests sur mesure pour vos recrutements"
+    }
+  },
+  "common": {
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "submit": "Valider",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "language": "Langue"
+  },
+  "auth": {
+    "login": "Connexion",
+    "register": "Inscription",
+    "logout": "Déconnexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "hasAccount": "Déjà un compte ?"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "newTest": "Nouveau test",
+    "history": "Historique",
+    "recruit": "Recrutement"
+  }
+}

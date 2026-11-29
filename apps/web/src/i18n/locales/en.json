@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "LevelDev",
+    "tagline": "Practice technical interviews, boost your career."
+  },
+  "landing": {
+    "title": "Master your technical interviews",
+    "subtitle": "AI-generated tests tailored to your technologies and level. Instant feedback and a personalized revision plan.",
+    "ctaCandidate": "Start practicing",
+    "ctaRecruiter": "Hire with LevelDev",
+    "features": {
+      "personalized": "AI-generated tests, never identical",
+      "feedback": "Detailed grading and revision plan",
+      "progress": "Progress tracking per technology",
+      "hiring": "Custom tests for your hiring process"
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "next": "Next",
+    "previous": "Previous",
+    "language": "Language"
+  },
+  "auth": {
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "No account yet?",
+    "hasAccount": "Already have an account?"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "newTest": "New test",
+    "history": "History",
+    "recruit": "Recruiting"
+  }
+}

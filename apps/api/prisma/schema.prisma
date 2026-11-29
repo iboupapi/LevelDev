@@ -1,0 +1,280 @@
+// Prisma schema for LevelDev — see cahier des charges section 5.
+// Conventions: snake_case tables/columns, uuid PKs, timestamptz, created_at/updated_at everywhere,
+// logical deletion via archived_at on tests.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CANDIDATE
+  RECRUITER
+  ADMIN
+
+  @@map("role")
+}
+
+enum TestKind {
+  PRACTICE
+  COMPANY
+
+  @@map("test_kind")
+}
+
+enum TestStatus {
+  GENERATING
+  READY
+  FAILED
+
+  @@map("test_status")
+}
+
+enum QuestionType {
+  MCQ_SINGLE
+  MCQ_MULTI
+  OPEN
+
+  @@map("question_type")
+}
+
+enum TestLevel {
+  BEGINNER
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
+
+  @@map("test_level")
+}
+
+enum Language {
+  fr
+  en
+
+  @@map("language")
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADING
+  GRADED
+  EXPIRED
+
+  @@map("attempt_status")
+}
+
+enum GradedBy {
+  RULE
+  LLM
+
+  @@map("graded_by")
+}
+
+enum LlmPurpose {
+  GENERATE
+  GRADE
+  SUMMARY
+
+  @@map("llm_purpose")
+}
+
+enum TechnologyCategory {
+  language
+  framework
+  database
+  devops
+  concept
+
+  @@map("technology_category")
+}
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  email             String    @unique
+  passwordHash      String    @map("password_hash")
+  name              String
+  role              Role      @default(CANDIDATE)
+  emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz
+  locale            String    @default("fr")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  ownedOrganization Organization? @relation("OrganizationOwner")
+  attempts          Attempt[]
+  refreshTokens     RefreshToken[]
+  tests             Test[]        @relation("TestOwner")
+
+  @@map("users")
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @unique @map("owner_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner User   @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  tests Test[]
+
+  @@map("organizations")
+}
+
+model Technology {
+  slug     String             @id
+  label    String
+  category TechnologyCategory
+
+  @@map("technologies")
+}
+
+model Test {
+  id                    String     @id @default(uuid()) @db.Uuid
+  kind                  TestKind
+  ownerId               String     @map("owner_id") @db.Uuid
+  organizationId        String?    @map("organization_id") @db.Uuid
+  title                 String?
+  language              Language   @default(fr)
+  level                 TestLevel
+  technologies          Json       // [{ slug, label, weight }]
+  extraInstructions     String?    @map("extra_instructions")
+  questionCount         Int        @map("question_count")
+  durationMinutes       Int        @map("duration_minutes")
+  questionTypes         Json       @map("question_types") // { mcqSingle, mcqMulti, open }
+  status                TestStatus @default(GENERATING)
+  isPublished           Boolean    @default(false) @map("is_published")
+  publicToken           String?    @unique @map("public_token")
+  expiresAt             DateTime?  @map("expires_at") @db.Timestamptz
+  maxAttemptsPerEmail   Int        @default(1) @map("max_attempts_per_email")
+  shuffleQuestions      Boolean    @default(true) @map("shuffle_questions")
+  showResultToCandidate Boolean    @default(false) @map("show_result_to_candidate")
+  generationMeta        Json?      @map("generation_meta") // { model, tokens, durationMs, promptVersion }
+  sourceAttemptId       String?    @map("source_attempt_id") @db.Uuid
+  archivedAt            DateTime?  @map("archived_at") @db.Timestamptz
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner        User          @relation("TestOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  questions    TestQuestion[]
+  attempts     Attempt[]
+
+  @@index([ownerId, createdAt(sort: Desc)])
+  @@map("tests")
+}
+
+model TestQuestion {
+  id                String       @id @default(uuid()) @db.Uuid
+  testId            String       @map("test_id") @db.Uuid
+  position          Int
+  type              QuestionType
+  technoSlug        String       @map("techno_slug")
+  difficulty        Int // 1..5
+  prompt            String       @db.Text
+  codeSnippet       String?      @map("code_snippet") @db.Text
+  codeLanguage      String?      @map("code_language")
+  options           Json? // [{ id, text }]
+  correctOptionIds  Json?        @map("correct_option_ids") // string[]
+  rubric            Json? // [{ point, weight }] sum = 100
+  referenceAnswer   String?      @map("reference_answer") @db.Text
+  explanation       String?      @db.Text
+  points            Int          @default(10)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  test     Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  answers  Answer[]
+
+  @@index([testId, position])
+  @@map("test_questions")
+}
+
+model Attempt {
+  id                String        @id @default(uuid()) @db.Uuid
+  testId            String        @map("test_id") @db.Uuid
+  userId            String?       @map("user_id") @db.Uuid
+  candidateName     String        @map("candidate_name")
+  candidateEmail    String        @map("candidate_email")
+  tokenHash         String        @unique @map("token_hash") // sha256 of attempt_token
+  status            AttemptStatus @default(IN_PROGRESS)
+  orderSeed         Int           @map("order_seed")
+  startedAt         DateTime      @default(now()) @map("started_at") @db.Timestamptz
+  deadlineAt        DateTime      @map("deadline_at") @db.Timestamptz
+  submittedAt       DateTime?     @map("submitted_at") @db.Timestamptz
+  scorePercent      Float?        @map("score_percent")
+  scoreBreakdown    Json?         @map("score_breakdown") // { [technoSlug]: number }
+  aiSummary         String?       @map("ai_summary") @db.Text
+  studyPlan         Json?         @map("study_plan")
+  weakTopics        Json?         @map("weak_topics")
+  focusLossCount    Int           @default(0) @map("focus_loss_count")
+  ipHash            String?       @map("ip_hash")
+  userAgent         String?       @map("user_agent")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  test     Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  answers  Answer[]
+
+  @@index([testId, status])
+  @@index([candidateEmail, testId])
+  @@map("attempts")
+}
+
+model Answer {
+  id                String    @id @default(uuid()) @db.Uuid
+  attemptId         String    @map("attempt_id") @db.Uuid
+  questionId        String    @map("question_id") @db.Uuid
+  selectedOptionIds Json?     @map("selected_option_ids")
+  textAnswer        String?   @map("text_answer") @db.Text
+  scoreRatio        Float?    @map("score_ratio")
+  feedback          String?   @db.Text
+  gradedBy          GradedBy? @map("graded_by")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  attempt  Attempt      @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question TestQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("answers")
+}
+
+model LlmCall {
+  id            String     @id @default(uuid()) @db.Uuid
+  purpose       LlmPurpose
+  model         String
+  inputTokens   Int        @map("input_tokens")
+  outputTokens  Int        @map("output_tokens")
+  latencyMs     Int        @map("latency_ms")
+  status        String // ok | error
+  testId        String?    @map("test_id") @db.Uuid
+  attemptId     String?    @map("attempt_id") @db.Uuid
+  errorMessage  String?    @map("error_message")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([testId])
+  @@index([attemptId])
+  @@index([createdAt])
+  @@map("llm_calls")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}

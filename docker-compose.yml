@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: leveldev-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: leveldev
+      POSTGRES_PASSWORD: leveldev
+      POSTGRES_DB: leveldev
+    ports:
+      - "5433:5432" # 5432 may be taken by a local PostgreSQL install
+    volumes:
+      - leveldev-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leveldev -d leveldev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  leveldev-pgdata:

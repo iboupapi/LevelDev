@@ -8,7 +8,8 @@ export default defineConfig({
     hookTimeout: 15_000,
     env: {
       NODE_ENV: "test",
-      DATABASE_URL: "postgresql://leveldev:leveldev@localhost:5433/leveldev_test",
+      DATABASE_URL:
+        process.env.DATABASE_URL ?? "postgresql://leveldev:leveldev@localhost:5433/leveldev_test",
       JWT_ACCESS_SECRET: "test-access-secret-min-32-characters!!",
       JWT_REFRESH_SECRET: "test-refresh-secret-min-32-characters!!",
       WEB_ORIGIN: "http://localhost:5173",

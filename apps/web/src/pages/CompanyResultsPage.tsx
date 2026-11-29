@@ -13,6 +13,9 @@ interface ResultRow {
   startedAt: string;
   submittedAt: string | null;
 }
+interface TestDetail {
+  title: string;
+}
 
 export function CompanyResultsPage() {
   const { t } = useTranslation();
@@ -21,6 +24,17 @@ export function CompanyResultsPage() {
     queryKey: ["company-results", id],
     queryFn: () => apiFetch<ResultRow[]>(`/company/tests/${id}/results`),
   });
+  const { data: test } = useQuery({
+    queryKey: ["company-test", id],
+    queryFn: () => apiFetch<TestDetail>(`/company/tests/${id}`),
+  });
+  const slug =
+    (test?.title ?? "resultats")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "resultats";
 
   if (error) {
     return (
@@ -38,7 +52,7 @@ export function CompanyResultsPage() {
         <button
           type="button"
           className="text-sm text-primary hover:underline"
-          onClick={() => void apiDownload(`/company/tests/${id}/export.csv`, `results-${id}.csv`)}
+          onClick={() => void apiDownload(`/company/tests/${id}/export.csv`, `${slug}.csv`)}
         >
           {t("company.exportCsv")}
         </button>

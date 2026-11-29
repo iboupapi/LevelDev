@@ -254,5 +254,13 @@
     "recruiterBody": "Le recruteur qui publie un test est responsable des données candidates qu'il collecte : il doit informer les candidats et ne partager le lien qu'avec des personnes concernées.",
     "liabilityTitle": "Responsabilité",
     "liabilityBody": "LevelDev ne saurait être tenu responsable des décisions de recrutement prises sur la base des scores affichés, ni des contenus générés par l'IA."
+  },
+  "account": {
+    "deleteTitle": "Supprimer mon compte",
+    "deleteWarning": "Cette action est irréversible : votre compte, vos tests et tout votre historique seront définitivement supprimés.",
+    "passwordPlaceholder": "Votre mot de passe pour confirmer",
+    "deleteButton": "Supprimer définitivement",
+    "deleting": "Suppression…",
+    "deleteError": "Suppression impossible. Vérifiez votre mot de passe."
   }
 }

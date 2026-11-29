@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import type {
+  DeleteAccountInput,
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
@@ -35,6 +36,13 @@ export const authController = {
   me: asyncHandler(async (req: Request, res: Response) => {
     if (!req.user) throw AppError.unauthorized();
     ok(res, await authService.getMe(req.user.id));
+  }),
+
+  deleteMe: asyncHandler(async (req: Request, res: Response) => {
+    if (!req.user) throw AppError.unauthorized();
+    const { password } = req.body as DeleteAccountInput;
+    await authService.deleteAccount(req.user.id, password, res);
+    res.status(204).end();
   }),
 
   forgotPassword: asyncHandler(async (req: Request, res: Response) => {

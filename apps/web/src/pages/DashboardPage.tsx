@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -42,10 +43,27 @@ export function DashboardPage() {
     queryKey: ["progress"],
     queryFn: () => apiFetch<ProgressDto>("/progress"),
   });
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const onLogout = async () => {
     await logout();
     navigate("/", { replace: true });
+  };
+
+  const onDeleteAccount = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await apiFetch("/auth/me", { method: "DELETE", body: { password: deletePassword } });
+      await logout();
+      navigate("/", { replace: true });
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : t("account.deleteError"));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const attemptByTest = new Map((attempts ?? []).map((a) => [a.testId, a]));
@@ -259,6 +277,32 @@ export function DashboardPage() {
           </div>
         </section>
       ) : null}
+
+      <section className="mt-8 rounded-lg border border-red-200 bg-red-50 p-4">
+        <h2 className="font-semibold text-red-700">{t("account.deleteTitle")}</h2>
+        <p className="mt-1 text-sm text-red-600">{t("account.deleteWarning")}</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="password"
+            value={deletePassword}
+            onChange={(e) => {
+              setDeletePassword(e.target.value);
+            }}
+            placeholder={t("account.passwordPlaceholder")}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+          />
+          <Button
+            variant="destructive"
+            disabled={deleting || deletePassword.length === 0}
+            onClick={() => {
+              void onDeleteAccount();
+            }}
+          >
+            {deleting ? t("account.deleting") : t("account.deleteButton")}
+          </Button>
+        </div>
+        {deleteError ? <p className="mt-2 text-sm text-red-600">{deleteError}</p> : null}
+      </section>
 
       <div className="mt-8">
         <Alert kind="info">{t("landing.features.progress")}</Alert>

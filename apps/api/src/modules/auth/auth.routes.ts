@@ -2,6 +2,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { getEnv } from "../../config/env.js";
 import {
+  deleteAccountSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -39,3 +40,10 @@ authRouter.post(
 authRouter.post("/reset-password", validateBody(resetPasswordSchema), authController.resetPassword);
 authRouter.post("/verify-email", authController.verifyEmail);
 authRouter.get("/me", authenticate, authController.me);
+authRouter.delete(
+  "/me",
+  authenticate,
+  authLimiter,
+  validateBody(deleteAccountSchema),
+  authController.deleteMe,
+);

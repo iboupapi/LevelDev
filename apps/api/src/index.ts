@@ -1,6 +1,7 @@
 import { startServer } from "./app.js";
 import { getEnv } from "./config/env.js";
 import { logger } from "./common/logger.js";
+import { scheduleAnonPurge } from "./modules/privacy/purge.scheduler.js";
 
 try {
   getEnv(); // validate env at boot — refuse to start on invalid config
@@ -10,6 +11,7 @@ try {
 }
 
 const server = startServer();
+scheduleAnonPurge();
 
 function shutdown(signal: string) {
   logger.info({ signal }, "shutting_down");

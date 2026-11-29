@@ -1,6 +1,7 @@
 import argon2 from "argon2";
 import type { Response } from "express";
 import type { User } from "@prisma/client";
+import { prisma } from "../../common/prisma.js";
 import type { AuthResponse, LoginInput, PublicUser, RegisterInput } from "@leveldev/shared";
 import { AppError } from "../../common/AppError.js";
 import { getEnv } from "../../config/env.js";
@@ -94,6 +95,22 @@ export const authService = {
     const user = await usersRepository.findById(userId);
     if (!user) throw AppError.unauthorized("User not found");
     return toPublicUser(user);
+  },
+
+  async deleteAccount(userId: string, password: string, res: Response): Promise<void> {
+    const user = await usersRepository.findById(userId);
+    if (!user) throw AppError.unauthorized("User not found");
+    const valid = await argon2.verify(user.passwordHash, password).catch(() => false);
+    if (!valid) throw AppError.unauthorized("Invalid password");
+
+    // Attempt.userId est SetNull : on supprime explicitement les tentatives
+    // (réponses en cascade) avant le compte, puis les tests possédés.
+    await prisma.$transaction(async (tx) => {
+      await tx.attempt.deleteMany({ where: { userId } });
+      await tx.test.deleteMany({ where: { ownerId: userId } });
+      await tx.user.delete({ where: { id: userId } });
+    });
+    res.clearCookie(REFRESH_COOKIE_NAME, clearRefreshCookieOptions());
   },
 
   async forgotPassword(email: string): Promise<void> {

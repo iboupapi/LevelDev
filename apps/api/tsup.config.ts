@@ -25,5 +25,6 @@ export default defineConfig({
     "nanoid",
     "p-limit",
     "dotenv",
+    "node-cron",
   ],
 });

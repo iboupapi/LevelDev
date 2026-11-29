@@ -9,8 +9,11 @@ import {
 } from "./llm.client.js";
 import { extractJson } from "./llm.json.js";
 
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 3;
 const BASE_BACKOFF_MS = 500;
+// Backoff dédié aux 429 (quotas RPM journaliers des free tiers) : fenêtres
+// d'une minute côté provider, donc des attentes bien plus longues.
+const RATE_LIMIT_BACKOFF_MS = [8_000, 20_000, 45_000];
 
 interface OpenAiChatResponse {
   choices?: { message?: { content?: string | null } }[];
@@ -76,7 +79,11 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
         if (!response.ok) {
           const status = response.status;
           const body = (await response.text()).slice(0, 300);
-          throw new LlmHttpError(status, `LLM HTTP ${String(status)}: ${body}`);
+          throw new LlmHttpError(
+            status,
+            `LLM HTTP ${String(status)}: ${body}`,
+            retryAfterMsFrom(response),
+          );
         }
 
         const payload = (await response.json()) as OpenAiChatResponse;
@@ -105,7 +112,13 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
                   err instanceof TypeError));
 
         if (!retryable || attempt === MAX_RETRIES) break;
-        const backoff = BASE_BACKOFF_MS * 2 ** attempt + Math.floor(Math.random() * 200);
+        const httpErr = err instanceof LlmHttpError ? err : null;
+        const scheduled =
+          (httpErr?.retryAfterMs ??
+            (httpErr?.status === 429
+              ? (RATE_LIMIT_BACKOFF_MS[attempt] ?? 60_000)
+              : BASE_BACKOFF_MS * 2 ** attempt)) + Math.floor(Math.random() * 500);
+        const backoff = Math.min(scheduled, 90_000);
         logger.warn(
           { purpose: opts.purpose, model: opts.model, attempt, backoff, status },
           "llm_retry",
@@ -129,8 +142,19 @@ class LlmHttpError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly retryAfterMs: number | null = null,
   ) {
     super(message);
     this.name = "LlmHttpError";
   }
+}
+
+function retryAfterMsFrom(response: Response): number | null {
+  const header = response.headers.get("retry-after");
+  if (!header) return null;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return Math.min(seconds * 1000, 90_000);
+  const date = Date.parse(header);
+  if (!Number.isNaN(date)) return Math.min(Math.max(date - Date.now(), 0), 90_000);
+  return null;
 }

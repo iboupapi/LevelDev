@@ -17,6 +17,7 @@ import {
 } from "../llm/prompts/generate.js";
 import { matchQuestionsToSpecs, filterDuplicates } from "../llm/questions.validate.js";
 import type { LlmCallContext } from "../llm/llm.calls.js";
+import { LlmValidationError } from "../llm/llm.client.js";
 
 export type GenerateJsonFn<T> = (opts: {
   purpose: "GENERATE";
@@ -140,7 +141,24 @@ async function generateBatch(
   let correctionNote: string | undefined;
 
   for (let attempt = 0; attempt <= LLM_LIMITS.MAX_VALIDATION_RETRIES; attempt++) {
-    const result = await callGenerate(params, specs, correctionNote);
+    let result: LlmResult<GenerationOutput>;
+    try {
+      result = await callGenerate(params, specs, correctionNote);
+    } catch (err) {
+      if (!(err instanceof LlmValidationError)) throw err;
+      // Réponse non conforme (JSON invalide ou schéma) : on retente avec une
+      // note de correction plutôt que d'échouer immédiatement.
+      usage = addUsage(usage, { inputTokens: 0, outputTokens: 0 });
+      matched = new Map();
+      problems = new Map(
+        specs.map((_, i) => [
+          i,
+          ["réponse LLM non conforme au schéma JSON — renvoyer le format exact demandé"],
+        ]),
+      );
+      correctionNote = correctionNoteFor(specs, problems);
+      continue;
+    }
     usage = addUsage(usage, result.usage);
     const m = matchQuestionsToSpecs(result.data.questions, specs, params.level, allowedSlugs);
     matched = m.matched;

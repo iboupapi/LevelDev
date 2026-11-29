@@ -78,7 +78,7 @@ describe("OpenAiCompatibleLlmClient", () => {
       const assertion = expect(promise).rejects.toThrow(LlmError);
       await vi.runAllTimersAsync();
       await assertion;
-      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(3);
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4);
     } finally {
       vi.useRealTimers();
     }

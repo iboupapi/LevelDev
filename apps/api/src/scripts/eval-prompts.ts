@@ -243,7 +243,7 @@ CASES.length = 20;
 
 function renderQuestion(q: GeneratedQuestion, index: number): string {
   const lines: string[] = [
-    `### ${String(index + 1)}. [${q.type}] ${q.technoSlug} (d${String(q.difficulty)})`,
+    `### ${String(index)}. [${q.type}] ${q.technoSlug} (d${String(q.difficulty)})`,
     "",
     q.prompt,
     "",
@@ -251,7 +251,7 @@ function renderQuestion(q: GeneratedQuestion, index: number): string {
   if (q.codeSnippet) {
     lines.push("```" + (q.codeLanguage ?? ""), q.codeSnippet, "```", "");
   }
-  if (q.options) {
+  if (q.options && q.options.length > 0) {
     lines.push("**Options :**", "");
     for (const o of q.options) {
       const correct = q.correctOptionIds?.includes(o.id) ? " ✅" : "";
@@ -335,6 +335,8 @@ async function main() {
       console.log(
         `${label} : ${String(questions.length)} questions (${String(usage.calls)} appels)`,
       );
+      // Espacement pour rester sous les quotas RPM des free tiers.
+      await new Promise((r) => setTimeout(r, 1500));
     } catch (err) {
       failures += 1;
       console.error(`${label} : ÉCHEC — ${err instanceof Error ? err.message : String(err)}`);

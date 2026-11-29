@@ -40,7 +40,7 @@ export const LLM_LIMITS = {
   GRADING_MAX_PARALLEL: 5,
   GRADING_TIMEOUT_MS: 60_000,
   MAX_VALIDATION_RETRIES: 2,
-  PROMPT_VERSION: "1.0.0",
+  PROMPT_VERSION: "1.1.0",
   // Plafonds de tokens par appel (coût).
   MAX_TOKENS: {
     GENERATE: 6000,

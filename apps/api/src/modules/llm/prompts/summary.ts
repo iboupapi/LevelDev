@@ -18,11 +18,13 @@ export function buildSummaryPrompt(input: SummaryPromptInput): { system: string;
     ? `Tu es un coach technique qui analyse les résultats d'un test et produit un plan de révision.
 - summary : 120 mots maximum, points forts et lacunes par technologie.
 - studyPlan.weakPoints : exactement 3 à 5 points faibles, chacun avec technoSlug, topic (sous-thème), score (0-100), whatToReview (notion à revoir) et exerciseType (type d'exercice à refaire).
-- Réponds UNIQUEMENT avec un objet JSON conforme au schéma.`
+Format de sortie STRICT — un objet JSON, sans texte autour :
+{"summary":"<texte>","studyPlan":{"weakPoints":[{"technoSlug":"<slug>","topic":"<sous-thème>","score":<0-100>,"whatToReview":"<notion>","exerciseType":"<type d'exercice>"}]}}`
     : `You are a technical coach analyzing test results and producing a revision plan.
 - summary: 120 words maximum, strengths and weaknesses per technology.
 - studyPlan.weakPoints: exactly 3 to 5 weak points, each with technoSlug, topic, score (0-100), whatToReview and exerciseType.
-- Reply ONLY with a JSON object matching the schema.`;
+STRICT output format — a single JSON object, no surrounding text:
+{"summary":"<text>","studyPlan":{"weakPoints":[{"technoSlug":"<slug>","topic":"<subtopic>","score":<0-100>,"whatToReview":"<topic>","exerciseType":"<exercise type>"}]}}`;
 
   const techLines = input.perTechno
     .map(

@@ -187,6 +187,7 @@ export const generatedQuestionSchema = z.object({
   codeLanguage: z.string().max(50).optional(),
   options: z
     .array(z.object({ id: z.string().max(20), text: z.string().min(1).max(1000) }))
+    .min(1)
     .max(8)
     .optional(),
   correctOptionIds: z.array(z.string().max(20)).max(8).optional(),

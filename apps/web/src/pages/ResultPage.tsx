@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AttemptResultDto, AttemptResultQuestionDto } from "@leveldev/shared";
@@ -213,7 +213,9 @@ function QuestionReview({ q, index }: { q: AttemptResultQuestionDto; index: numb
 export function ResultPage() {
   const { t } = useTranslation();
   const { attemptId = "" } = useParams<{ attemptId: string }>();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [retesting, setRetesting] = useState(false);
 
   const { data, error } = useQuery({
     queryKey: ["attempt-result", attemptId],
@@ -250,6 +252,19 @@ export function ResultPage() {
   const result = data;
   const studyPlan = result.studyPlan as StudyPlan | null;
   const weakPoints = studyPlan?.weakPoints ?? [];
+  const hasWeakTopics = Array.isArray(result.weakTopics) && result.weakTopics.length > 0;
+
+  const onRetest = async () => {
+    setRetesting(true);
+    try {
+      const res = await apiFetch<{ testId: string }>(`/attempts/${attemptId}/retest`, {
+        method: "POST",
+      });
+      navigate(`/tests/${res.testId}`, { replace: true });
+    } catch {
+      setRetesting(false);
+    }
+  };
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
@@ -268,6 +283,30 @@ export function ResultPage() {
           <div className="text-xs text-muted-foreground">{result.test.language.toUpperCase()}</div>
         </div>
       </div>
+
+      {result.xpEarned !== null || result.newBadges.length > 0 ? (
+        <div className="mt-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4">
+          {result.xpEarned !== null ? (
+            <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+              {t("result.xpEarned", { xp: result.xpEarned })}
+            </div>
+          ) : null}
+          {result.newBadges.length > 0 ? (
+            <div className="mt-1 text-sm">
+              {t("result.badgeUnlocked")} :{" "}
+              {result.newBadges.map((b) => t(`badgeNames.${b}`)).join(", ")}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {result.status === "GRADED" && hasWeakTopics ? (
+        <div className="mt-4">
+          <Button variant="secondary" onClick={() => void onRetest()} disabled={retesting}>
+            {retesting ? t("result.retestCreating") : t("result.retest")}
+          </Button>
+        </div>
+      ) : null}
 
       {result.scoreBreakdown && result.scoreBreakdown.length > 0 ? (
         <div className="mt-4 rounded-lg border border-border bg-card p-5">

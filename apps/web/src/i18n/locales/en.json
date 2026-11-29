@@ -64,7 +64,8 @@
     "dashboard": "Dashboard",
     "newTest": "New test",
     "history": "History",
-    "recruit": "Recruiting"
+    "recruit": "Recruiting",
+    "progress": "Progress"
   },
   "levels": {
     "BEGINNER": "Beginner",
@@ -143,6 +144,29 @@
       "TOO_EASY": "Too easy",
       "TOO_HARD": "Too hard",
       "BADLY_WRITTEN": "Badly written"
-    }
+    },
+    "retest": "Retake on my weak points",
+    "retestCreating": "Creating targeted test…",
+    "xpEarned": "+{xp} XP",
+    "badgeUnlocked": "Badge unlocked"
+  },
+  "gamif": {
+    "title": "Gamification",
+    "totalXp": "Total XP",
+    "level": "Level",
+    "streak": "Day streak",
+    "gradedTests": "Graded tests",
+    "badges": "Badges",
+    "perTechno": "XP per technology",
+    "scoreHistory": "Score history",
+    "noData": "Finish a test to see your progress.",
+    "nextLevel": "Next level at {xp} XP"
+  },
+  "badgeNames": {
+    "FIRST_TEST": "First test",
+    "STREAK_5": "5-day streak",
+    "TESTS_10": "10 graded tests",
+    "TECH_90": "90% on a technology",
+    "PERFECT_SCORE": "Perfect score"
   }
 }

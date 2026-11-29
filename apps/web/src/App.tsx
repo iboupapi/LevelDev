@@ -32,6 +32,9 @@ const AttemptPage = lazy(() =>
 const ResultPage = lazy(() =>
   import("./pages/ResultPage.js").then((m) => ({ default: m.ResultPage })),
 );
+const ProgressPage = lazy(() =>
+  import("./pages/ProgressPage.js").then((m) => ({ default: m.ProgressPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -97,6 +100,14 @@ export function App() {
                 element={
                   <RequireAuth>
                     <ResultPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/progress"
+                element={
+                  <RequireAuth>
+                    <ProgressPage />
                   </RequireAuth>
                 }
               />

@@ -280,8 +280,86 @@ export async function getResultDto(
     studyPlan: attempt.studyPlan ?? null,
     weakTopics: attempt.weakTopics ?? null,
     focusLossCount: attempt.focusLossCount,
+    xpEarned: attempt.xpEarned,
+    newBadges: (
+      await prisma.userBadge.findMany({
+        where: { userId, sourceAttemptId: attemptId },
+        select: { badge: true },
+      })
+    ).map((b) => b.badge),
     questions: resultQuestions,
   };
+}
+
+interface WeakTopicEntry {
+  technoSlug: string;
+  topic: string;
+  score: number;
+}
+
+/**
+ * Retest ciblé : crée un test PRACTICE centré sur les weak_topics de la
+ * tentative (même niveau/langue, 5-10 questions), même quota + même file.
+ */
+export async function createRetest(userId: string, attemptId: string) {
+  const attempt = await getOwnedAttempt(userId, attemptId);
+  if (attempt.status !== "GRADED") {
+    throw AppError.conflict("attempt_not_graded");
+  }
+  const weakTopics = Array.isArray(attempt.weakTopics)
+    ? (attempt.weakTopics as unknown as WeakTopicEntry[])
+    : [];
+  if (weakTopics.length === 0) {
+    throw AppError.conflict("no_weak_topics");
+  }
+
+  const slugs = [...new Set(weakTopics.map((w) => w.technoSlug))];
+  const techs = await prisma.technology.findMany({
+    where: { slug: { in: slugs } },
+    select: { slug: true, label: true },
+  });
+  const labelBySlug = new Map(techs.map((t) => [t.slug, t.label]));
+  const technologies = slugs.map((slug) => ({
+    slug,
+    label: labelBySlug.get(slug) ?? slug,
+    weight: 1,
+  }));
+  if (technologies.length === 0) {
+    throw AppError.conflict("no_weak_topics");
+  }
+
+  const isFr = attempt.test.language !== "en";
+  const focusLines = weakTopics
+    .slice(0, 10)
+    .map((w) => `- ${w.technoSlug} / ${w.topic} (${String(Math.round(w.score))} %)`)
+    .join("\n");
+  const extraInstructions = isFr
+    ? `Test de remédiation : concentre-toi sur les points faibles suivants.\n${focusLines}`
+    : `Remediation test: focus on these weak points.\n${focusLines}`;
+
+  const questionCount = Math.min(10, Math.max(5, weakTopics.length * 2));
+
+  const { createPracticeTest } = await import("../tests/tests.service.js");
+  const test = await createPracticeTest(
+    userId,
+    {
+      kind: "PRACTICE",
+      title: isFr ? "Remédiation points faibles" : "Weak points retest",
+      language: attempt.test.language,
+      level: attempt.test.level,
+      technologies,
+      questionCount,
+      durationMinutes: Math.min(60, Math.max(10, questionCount * 2)),
+      questionTypes: { mcqSingle: 50, mcqMulti: 20, open: 30 },
+      extraInstructions,
+      maxAttemptsPerEmail: 1,
+      shuffleQuestions: true,
+      showResultToCandidate: true,
+    },
+    { sourceAttemptId: attemptId },
+  );
+
+  return { testId: test.id };
 }
 
 export async function listMyAttempts(userId: string): Promise<AttemptListItemDto[]> {

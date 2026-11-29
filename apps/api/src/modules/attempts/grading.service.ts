@@ -14,6 +14,7 @@ import { callLlmLogged, type LlmCallContext } from "../llm/llm.calls.js";
 import type { LlmClient } from "../llm/llm.client.js";
 import { buildGradePrompt } from "../llm/prompts/grade.js";
 import { buildSummaryPrompt } from "../llm/prompts/summary.js";
+import { awardAttemptXp } from "../gamification/gamification.service.js";
 
 const GRADE_CONCURRENCY = 3;
 
@@ -264,4 +265,14 @@ export async function gradeAttempt(attemptId: string, llm?: LlmClient): Promise<
     },
   });
   logger.info({ attemptId, scorePercent }, "attempt_graded");
+
+  // Gamification : XP + badges (idempotent, ne doit jamais casser le grading).
+  try {
+    await awardAttemptXp(
+      attemptId,
+      graded.map((g) => ({ ratio: g.ratio, technoSlug: g.q.technoSlug })),
+    );
+  } catch (err) {
+    logger.error({ err, attemptId }, "xp_award_unexpected_error");
+  }
 }

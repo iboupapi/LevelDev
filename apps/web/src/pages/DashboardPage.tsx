@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import type { AttemptListItemDto, TestDto } from "@leveldev/shared";
+import type { AttemptListItemDto, ProgressDto, TestDto } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
 import { apiFetch } from "../lib/api.js";
 import { Alert, Button } from "../components/ui.js";
@@ -21,6 +21,10 @@ export function DashboardPage() {
     queryKey: ["my-attempts"],
     queryFn: () => apiFetch<AttemptListItemDto[]>("/attempts"),
   });
+  const { data: progress } = useQuery({
+    queryKey: ["progress"],
+    queryFn: () => apiFetch<ProgressDto>("/progress"),
+  });
 
   const onLogout = async () => {
     await logout();
@@ -39,6 +43,14 @@ export function DashboardPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              navigate("/progress");
+            }}
+          >
+            {t("nav.progress")}
+          </Button>
           <Button
             onClick={() => {
               navigate("/tests/new");
@@ -131,6 +143,31 @@ export function DashboardPage() {
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {progress && progress.gamification.gradedAttempts > 0 ? (
+        <section className="mt-8 rounded-lg border border-border bg-card p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">{t("gamif.title")}</h2>
+            <Link to="/progress" className="text-sm text-primary hover:underline">
+              {t("nav.progress")} →
+            </Link>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-4 text-sm">
+            <span>
+              {t("gamif.level")} {progress.gamification.level}
+            </span>
+            <span>{progress.gamification.totalXp} XP</span>
+            <span>
+              {t("gamif.streak")} : {progress.gamification.streak} j
+            </span>
+            {progress.gamification.badges.length > 0 ? (
+              <span>
+                {progress.gamification.badges.map((b) => t(`badgeNames.${b.badge}`)).join(" · ")}
+              </span>
+            ) : null}
+          </div>
         </section>
       ) : null}
 

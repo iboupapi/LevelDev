@@ -12,6 +12,7 @@ import { technologiesRouter } from "./modules/technologies/technologies.routes.j
 import { testsRouter } from "./modules/tests/tests.routes.js";
 import { attemptsRouter } from "./modules/attempts/attempts.routes.js";
 import { reportsRouter } from "./modules/reports/reports.routes.js";
+import { progressRouter } from "./modules/progress/progress.routes.js";
 import { API_PREFIX } from "@leveldev/shared";
 
 export function createApp() {
@@ -49,6 +50,7 @@ export function createApp() {
   app.use(`${API_PREFIX}/tests`, testsRouter);
   app.use(`${API_PREFIX}/attempts`, attemptsRouter);
   app.use(`${API_PREFIX}/questions`, reportsRouter);
+  app.use(`${API_PREFIX}/progress`, progressRouter);
   app.get("/health", (_req, res) => {
     res.redirect(301, `${API_PREFIX}/health`);
   });

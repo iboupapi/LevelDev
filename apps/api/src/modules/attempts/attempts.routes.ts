@@ -11,6 +11,7 @@ import {
 } from "../../common/http.js";
 import { authenticate } from "../auth/auth.middleware.js";
 import {
+  createRetest,
   getAttemptDto,
   getResultDto,
   listMyAttempts,
@@ -75,6 +76,15 @@ attemptsRouter.post(
     const { attemptId } = req.params as { attemptId: string };
     const result = await submitAttempt(userId(req), attemptId);
     accepted(res, result);
+  }),
+);
+
+attemptsRouter.post(
+  "/:attemptId/retest",
+  validateParams(attemptParams),
+  asyncHandler(async (req, res) => {
+    const { attemptId } = req.params as { attemptId: string };
+    ok(res, await createRetest(userId(req), attemptId));
   }),
 );
 

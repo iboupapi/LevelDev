@@ -14,7 +14,11 @@ function startOfToday(): Date {
   return d;
 }
 
-export async function createPracticeTest(ownerId: string, input: CreateTestInput): Promise<Test> {
+export async function createPracticeTest(
+  ownerId: string,
+  input: CreateTestInput,
+  opts?: { sourceAttemptId?: string },
+): Promise<Test> {
   if (input.kind !== "PRACTICE") {
     throw AppError.badRequest("kind_company_not_available_yet");
   }
@@ -43,6 +47,7 @@ export async function createPracticeTest(ownerId: string, input: CreateTestInput
     durationMinutes: input.durationMinutes,
     questionTypes: input.questionTypes,
     shuffleQuestions: input.shuffleQuestions,
+    sourceAttemptId: opts?.sourceAttemptId ?? null,
   });
 
   void enqueueGeneration(() => runTestGeneration({ testId: test.id, ownerId, input })).catch(

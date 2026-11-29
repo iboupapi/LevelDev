@@ -96,6 +96,8 @@ export interface AttemptResultDto {
   studyPlan: unknown;
   weakTopics: unknown;
   focusLossCount: number;
+  xpEarned: number | null;
+  newBadges: string[];
   questions: AttemptResultQuestionDto[];
 }
 
@@ -106,4 +108,25 @@ export interface AttemptListItemDto {
   status: string;
   scorePercent: number | null;
   createdAt: string;
+}
+
+export interface ProgressAttemptDto {
+  id: string;
+  testTitle: string;
+  createdAt: string;
+  scorePercent: number | null;
+  scoreBreakdown: { technoSlug: string; score: number }[] | null;
+}
+
+export interface ProgressDto {
+  attempts: ProgressAttemptDto[];
+  gamification: {
+    totalXp: number;
+    level: number;
+    nextLevelXp: number | null;
+    streak: number;
+    gradedAttempts: number;
+    perTechno: { technoSlug: string; xp: number; level: number }[];
+    badges: { badge: string; unlockedAt: string }[];
+  };
 }

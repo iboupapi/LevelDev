@@ -17,6 +17,10 @@
     --ring: 221 83% 53%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
+    --success: 160 84% 39%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 222 47% 11%;
     --radius: 0.5rem;
   }
 
@@ -34,6 +38,10 @@
     --ring: 217 91% 60%;
     --destructive: 0 63% 50%;
     --destructive-foreground: 210 40% 98%;
+    --success: 158 64% 52%;
+    --success-foreground: 222 47% 11%;
+    --warning: 45 93% 60%;
+    --warning-foreground: 222 47% 11%;
   }
 }
 

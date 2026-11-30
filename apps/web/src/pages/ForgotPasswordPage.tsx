@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { emailSchema } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
 import { Alert, Button, Field, Input } from "../components/ui.js";
+import { AuthShell } from "../components/AppShell.js";
 
 const forgotSchema = z.object({ email: emailSchema });
 type ForgotForm = z.infer<typeof forgotSchema>;
@@ -38,8 +39,8 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">{t("auth.forgotPassword")}</h1>
+    <AuthShell>
+      <h1 className="text-center text-2xl font-bold">{t("auth.forgotPassword")}</h1>
       {sent ? (
         <div className="mt-6 space-y-4">
           <Alert kind="success">{t("auth.resetEmailSent")}</Alert>
@@ -67,6 +68,6 @@ export function ForgotPasswordPage() {
       <Link to="/login" className="mt-4 text-sm text-muted-foreground hover:underline">
         {t("auth.backToLogin")}
       </Link>
-    </main>
+    </AuthShell>
   );
 }

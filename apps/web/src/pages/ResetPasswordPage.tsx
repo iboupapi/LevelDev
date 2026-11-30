@@ -6,7 +6,8 @@ import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { passwordSchema } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
-import { Alert, Button, Field, Input } from "../components/ui.js";
+import { Alert, Button, Field, PasswordInput } from "../components/ui.js";
+import { AuthShell } from "../components/AppShell.js";
 
 const resetSchema = z
   .object({
@@ -52,8 +53,8 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">{t("auth.resetPassword")}</h1>
+    <AuthShell>
+      <h1 className="text-center text-2xl font-bold">{t("auth.resetPassword")}</h1>
       {!token ? (
         <div className="mt-6 space-y-4">
           <Alert kind="error">{t("auth.errors.invalidResetToken")}</Alert>
@@ -78,16 +79,16 @@ export function ResetPasswordPage() {
         >
           {error ? <Alert kind="error">{error}</Alert> : null}
           <Field label={t("auth.newPassword")} error={errors.password?.message}>
-            <Input type="password" autoComplete="new-password" {...register("password")} />
+            <PasswordInput autoComplete="new-password" {...register("password")} />
           </Field>
           <Field label={t("auth.confirmPassword")} error={errors.confirm?.message}>
-            <Input type="password" autoComplete="new-password" {...register("confirm")} />
+            <PasswordInput autoComplete="new-password" {...register("confirm")} />
           </Field>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? t("common.loading") : t("auth.resetPassword")}
           </Button>
         </form>
       )}
-    </main>
+    </AuthShell>
   );
 }

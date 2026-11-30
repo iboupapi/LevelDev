@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 import { emailSchema } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
 import { ApiError } from "../lib/api.js";
-import { Alert, Button, Field, Input } from "../components/ui.js";
+import { Alert, Button, Field, Input, PasswordInput } from "../components/ui.js";
+import { AuthShell } from "../components/AppShell.js";
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -48,8 +49,8 @@ export function LoginPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">{t("auth.login")}</h1>
+    <AuthShell>
+      <h1 className="text-center text-2xl font-bold">{t("auth.login")}</h1>
       <form
         onSubmit={(e) => {
           void handleSubmit(onSubmit)(e);
@@ -62,7 +63,7 @@ export function LoginPage() {
           <Input type="email" autoComplete="email" {...register("email")} />
         </Field>
         <Field label={t("auth.password")} error={errors.password?.message}>
-          <Input type="password" autoComplete="current-password" {...register("password")} />
+          <PasswordInput autoComplete="current-password" {...register("password")} />
         </Field>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? t("common.loading") : t("auth.login")}
@@ -79,6 +80,6 @@ export function LoginPage() {
           </Link>
         </p>
       </div>
-    </main>
+    </AuthShell>
   );
 }

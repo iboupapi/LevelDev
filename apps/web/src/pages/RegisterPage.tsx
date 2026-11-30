@@ -6,7 +6,8 @@ import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { emailSchema, passwordSchema } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
-import { Alert, Button, Field, Input } from "../components/ui.js";
+import { Alert, Button, Field, Input, PasswordInput } from "../components/ui.js";
+import { AuthShell } from "../components/AppShell.js";
 import { authErrorKey } from "./LoginPage.js";
 
 const registerSchema = z.object({
@@ -43,8 +44,8 @@ export function RegisterPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">{t("auth.register")}</h1>
+    <AuthShell>
+      <h1 className="text-center text-2xl font-bold">{t("auth.register")}</h1>
       <form
         onSubmit={(e) => {
           void handleSubmit(onSubmit)(e);
@@ -60,7 +61,7 @@ export function RegisterPage() {
           <Input type="email" autoComplete="email" {...register("email")} />
         </Field>
         <Field label={t("auth.password")} error={errors.password?.message}>
-          <Input type="password" autoComplete="new-password" {...register("password")} />
+          <PasswordInput autoComplete="new-password" {...register("password")} />
         </Field>
         <Field label={t("auth.role")}>
           <div className="space-y-2">
@@ -92,6 +93,6 @@ export function RegisterPage() {
           {t("auth.login")}
         </Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }

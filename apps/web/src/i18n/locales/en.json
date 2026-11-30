@@ -116,7 +116,8 @@
     "previous": "Previous",
     "back": "Back",
     "saved": "Saved",
-    "language": "Language"
+    "language": "Language",
+    "delete": "Delete"
   },
   "auth": {
     "login": "Log in",
@@ -207,7 +208,9 @@
     "kindPractice": "Practice",
     "kindCompany": "Company",
     "title": "Test title",
-    "difficulty": "difficulty"
+    "difficulty": "difficulty",
+    "suggestions": "Suggestions",
+    "emptyDesc": "Create your first test to start training."
   },
   "attempt": {
     "title": "Test in progress",
@@ -374,5 +377,32 @@
     "languageDesc": "Interface display language.",
     "dangerZone": "Danger zone",
     "saveError": "Could not save. Please try again."
+  },
+  "mission": {
+    "title": "Next mission",
+    "firstTest": "Take your first test",
+    "retakeWeak": "Retake a test on your weak spots"
+  },
+  "badgeHints": {
+    "FIRST_TEST": "Finish your first graded test",
+    "TESTS_10": "Complete 10 graded tests",
+    "STREAK_5": "Keep a 5-day streak",
+    "TECH_90": "Score 90% on a technology",
+    "PERFECT_SCORE": "Ace a test with 100%"
+  },
+  "levelHints": {
+    "BEGINNER": "Basics and syntax, no tricks",
+    "JUNIOR": "Everyday use in projects",
+    "MID": "Best practices and real cases",
+    "SENIOR": "Architecture, performance, trade-offs",
+    "LEAD": "High bar, system-level thinking"
+  },
+  "wizard": {
+    "stepTechs": "Technologies",
+    "stepLevel": "Level",
+    "stepOptions": "Options",
+    "next": "Continue",
+    "generate": "Generate test",
+    "recap": "{{count}} questions · {{duration}} min · level {{level}}"
   }
 }

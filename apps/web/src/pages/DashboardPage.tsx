@@ -1,11 +1,20 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { Flame, Rocket, Target } from "lucide-react";
 import type { AttemptListItemDto, ProgressDto, TestDto } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
 import { apiFetch } from "../lib/api.js";
 import { AppShell } from "../components/AppShell.js";
-import { Badge, Button, Card, EmptyState, ProgressBar, StatusPill } from "../components/ui.js";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  LevelRing,
+  ProgressBar,
+  StatusPill,
+} from "../components/ui.js";
 import type { StatusTone } from "../components/ui.js";
 
 interface CompanyTestItem {
@@ -30,77 +39,79 @@ function scoreTone(score: number): StatusTone {
   return "danger";
 }
 
-function FlameIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-    </svg>
-  );
-}
+const ALL_BADGES = ["FIRST_TEST", "TESTS_10", "STREAK_5", "TECH_90", "PERFECT_SCORE"] as const;
 
-function GamificationHero({ progress }: { progress: ProgressDto }) {
+function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: () => void }) {
   const { t } = useTranslation();
   const g = progress.gamification;
 
   // Progression dans le niveau courant : [seuil niveau, seuil niveau+1[.
   const levelStart = LEVEL_THRESHOLDS[g.level - 1] ?? 0;
-  const levelEnd = g.nextLevelXp ?? levelStart + 1;
+  const levelEnd =
+    g.nextLevelXp ?? LEVEL_THRESHOLDS[Math.min(g.level, LEVEL_THRESHOLDS.length - 1)] ?? levelStart;
   const pct =
-    g.nextLevelXp !== null
+    levelEnd > levelStart
       ? Math.min(100, Math.max(0, ((g.totalXp - levelStart) / (levelEnd - levelStart)) * 100))
       : 100;
+  const earned = new Set(g.badges.map((b) => b.badge));
+  const isFirstTest = g.gradedAttempts === 0;
 
   return (
     <Card className="border-primary/25 bg-primary/5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 text-lg font-bold text-primary">
-            {g.level}
+      <div className="flex flex-wrap items-center gap-5">
+        <LevelRing level={g.level} pct={pct} label={t("gamif.level")} className="mx-auto sm:mx-0" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <Target className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            {t("mission.title")}
           </div>
-          <div className="min-w-0">
-            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("gamif.level")}
-            </div>
-            <div className="text-lg font-bold">{g.totalXp} XP</div>
-            <div className="mt-2 max-w-40">
-              <ProgressBar value={pct} />
-            </div>
+          <div className="mt-1 text-lg font-bold">
+            {g.totalXp} XP
             {g.nextLevelXp !== null ? (
-              <div className="mt-1 text-xs text-muted-foreground">
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
                 {t("gamif.nextLevel", { xp: g.nextLevelXp })}
-              </div>
+              </span>
             ) : null}
           </div>
-        </div>
-        <div className="flex gap-6 text-sm">
-          <div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <FlameIcon className="h-3.5 w-3.5 text-warning" />
-              {t("gamif.streak")}
-            </div>
-            <div className="text-lg font-bold">{g.streak}</div>
+          <div className="mt-2 max-w-xs">
+            <ProgressBar value={pct} />
           </div>
-          <div>
-            <div className="text-xs text-muted-foreground">{t("gamif.gradedTests")}</div>
-            <div className="text-lg font-bold">{g.gradedAttempts}</div>
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+            <span className="flex items-center gap-1.5">
+              <Flame className="h-4 w-4 text-warning" aria-hidden="true" />
+              <span className="font-semibold">{g.streak}</span>
+              <span className="text-muted-foreground">{t("gamif.streak")}</span>
+            </span>
+            <span className="text-muted-foreground">
+              <span className="font-semibold text-foreground">{g.gradedAttempts}</span>{" "}
+              {t("gamif.gradedTests")}
+            </span>
           </div>
         </div>
+        <Button onClick={onStart} className="w-full sm:w-auto">
+          <Rocket className="h-4 w-4" aria-hidden="true" />
+          {isFirstTest ? t("mission.firstTest") : t("mission.retakeWeak")}
+        </Button>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-        <span className="text-xs font-medium text-muted-foreground">{t("gamif.badges")}</span>
-        {g.badges.length > 0 ? (
-          g.badges.map((b) => <Badge key={b.badge}>{t(`badgeNames.${b.badge}`)}</Badge>)
-        ) : (
-          <span className="text-xs text-muted-foreground">—</span>
-        )}
-        <Link to="/progress" className="ml-auto text-sm text-primary hover:underline">
+      <div className="mt-5 border-t border-border/60 pt-4">
+        <div className="mb-2 text-xs font-medium text-muted-foreground">{t("gamif.badges")}</div>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+          {ALL_BADGES.map((badge) => {
+            const isEarned = earned.has(badge);
+            return (
+              <li key={badge} className="min-w-0">
+                <Badge locked={!isEarned}>{t(`badgeNames.${badge}`)}</Badge>
+                {!isEarned ? (
+                  <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                    {t(`badgeHints.${badge}`)}
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        <Link to="/progress" className="mt-3 inline-block text-sm text-primary hover:underline">
           {t("nav.progress")} →
         </Link>
       </div>
@@ -235,7 +246,12 @@ export function DashboardPage() {
 
       {progress && !isRecruiter ? (
         <div className="mt-6">
-          <GamificationHero progress={progress} />
+          <MissionCard
+            progress={progress}
+            onStart={() => {
+              navigate("/tests/new");
+            }}
+          />
         </div>
       ) : null}
 
@@ -340,6 +356,7 @@ export function DashboardPage() {
           <div className="mt-3">
             <EmptyState
               title={t("tests.empty")}
+              description={t("tests.emptyDesc")}
               action={
                 <Link to="/tests/new">
                   <Button>{t("tests.new")}</Button>

@@ -1,6 +1,8 @@
 import { forwardRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ArrowLeft, Eye, EyeOff, Inbox, Lock } from "lucide-react";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -83,39 +85,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           aria-label={visible ? hideLabel : showLabel}
           className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {visible ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-              <line x1="2" x2="22" y1="2" y2="22" />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          )}
+          {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
     );
@@ -229,7 +199,25 @@ export function StatusPill({
   );
 }
 
-export function Badge({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Badge({
+  children,
+  className = "",
+  locked = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  locked?: boolean;
+}) {
+  if (locked) {
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground ${className}`}
+      >
+        <Lock className="h-3 w-3" aria-hidden="true" />
+        {children}
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-3 py-0.5 text-xs font-medium text-warning-foreground dark:text-warning ${className}`}
@@ -258,19 +246,7 @@ export function EmptyState({
         className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground"
         aria-hidden="true"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-5 w-5"
-        >
-          <path d="M12 5v14" />
-          <path d="M5 12h14" />
-        </svg>
+        <Inbox className="h-5 w-5" />
       </div>
       <p className="text-sm font-medium">{title}</p>
       {description ? <p className="max-w-sm text-sm text-muted-foreground">{description}</p> : null}
@@ -286,21 +262,85 @@ export function BackLink({ to, className = "" }: { to: string; className?: strin
       to={to}
       className={`inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-4 w-4"
-        aria-hidden="true"
-      >
-        <path d="m12 19-7-7 7-7" />
-        <path d="M19 12H5" />
-      </svg>
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       {t("common.back")}
     </Link>
   );
+}
+
+/**
+ * Anneau de niveau SVG : arc de progression XP (0–100) autour du niveau.
+ * `pct` = progression dans le niveau courant.
+ */
+export function LevelRing({
+  level,
+  pct,
+  size = 112,
+  className = "",
+  label,
+}: {
+  level: number;
+  pct: number;
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
+  const stroke = 9;
+  const r = (size - stroke) / 2 - 4;
+  const c = 2 * Math.PI * r;
+  const filled = (Math.min(100, Math.max(0, pct)) / 100) * c;
+  return (
+    <div
+      className={`relative shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={label ?? `Niveau ${String(level)}`}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${String(size)} ${String(size)}`}>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          strokeWidth={stroke}
+          className="stroke-muted"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          className="stroke-primary transition-[stroke-dashoffset] duration-700"
+          strokeDasharray={c}
+          strokeDashoffset={c - filled}
+          transform={`rotate(-90 ${String(size / 2)} ${String(size / 2)})`}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-2xl font-bold leading-none text-foreground">{level}</span>
+        <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          XP
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Couleur discrète stable par slug de techno (utilise les variables
+ * --techno-1…6 définies dans index.css).
+ */
+export function technoStyle(slug: string): CSSProperties {
+  let h = 0;
+  for (let i = 0; i < slug.length; i++) {
+    h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  const v = `var(--techno-${String((h % 6) + 1)})`;
+  return {
+    color: `hsl(${v})`,
+    backgroundColor: `hsl(${v} / 0.12)`,
+    borderColor: `hsl(${v} / 0.35)`,
+  };
 }

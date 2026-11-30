@@ -116,7 +116,8 @@
     "previous": "Précédent",
     "back": "Retour",
     "saved": "Enregistré",
-    "language": "Langue"
+    "language": "Langue",
+    "delete": "Supprimer"
   },
   "auth": {
     "login": "Connexion",
@@ -207,7 +208,9 @@
     "kindPractice": "Entraînement",
     "kindCompany": "Entreprise",
     "title": "Titre du test",
-    "difficulty": "difficulté"
+    "difficulty": "difficulté",
+    "suggestions": "Suggestions",
+    "emptyDesc": "Crée ton premier test pour commencer à t’entraîner."
   },
   "attempt": {
     "title": "Test en cours",
@@ -374,5 +377,32 @@
     "languageDesc": "Langue d'affichage de l'interface.",
     "dangerZone": "Zone dangereuse",
     "saveError": "Enregistrement impossible. Réessayez."
+  },
+  "mission": {
+    "title": "Prochaine mission",
+    "firstTest": "Passe ton premier test",
+    "retakeWeak": "Refais un test sur tes points faibles"
+  },
+  "badgeHints": {
+    "FIRST_TEST": "Termine ton premier test corrigé",
+    "TESTS_10": "Termine 10 tests corrigés",
+    "STREAK_5": "Enchaîne 5 jours de tests",
+    "TECH_90": "Obtiens 90 % sur une technologie",
+    "PERFECT_SCORE": "Réussis un test à 100 %"
+  },
+  "levelHints": {
+    "BEGINNER": "Bases et syntaxe, sans piège",
+    "JUNIOR": "Usage courant en projet",
+    "MID": "Bonnes pratiques et cas réels",
+    "SENIOR": "Architecture, perf et compromis",
+    "LEAD": "Exigence forte, vision système"
+  },
+  "wizard": {
+    "stepTechs": "Technologies",
+    "stepLevel": "Niveau",
+    "stepOptions": "Options",
+    "next": "Continuer",
+    "generate": "Générer le test",
+    "recap": "{{count}} questions · {{duration}} min · niveau {{level}}"
   }
 }

@@ -4,16 +4,106 @@
     "tagline": "Practice technical interviews, boost your career."
   },
   "landing": {
-    "title": "Master your technical interviews",
-    "subtitle": "AI-generated tests tailored to your technologies and level. Instant feedback and a personalized revision plan.",
-    "ctaCandidate": "Start practicing",
-    "ctaRecruiter": "Hire with LevelDev",
-    "features": {
-      "personalized": "AI-generated tests, never identical",
-      "feedback": "Detailed grading and revision plan",
-      "progress": "Progress tracking per technology",
-      "hiring": "Custom tests for your hiring process"
-    }
+    "title": "Level up before your next technical interview",
+    "subtitle": "AI-generated technical tests tailored to your level and technologies. Detailed grading and a revision plan to improve every session.",
+    "ctaCandidate": "Start for free",
+    "ctaRecruiter": "Recruiter space",
+    "heroNote": "Free for candidates · no card required",
+    "preview": {
+      "scoreLabel": "Score",
+      "xpLabel": "Total XP",
+      "xpValue": "720 XP",
+      "badge": "Badge unlocked",
+      "techs": "Techs",
+      "streak": "Current streak",
+      "nextLevel": "Next level at 800 XP"
+    },
+    "howTitle": "How it works",
+    "steps": [
+      {
+        "title": "Pick your techs",
+        "desc": "Select the technologies you want to practice and your level, from beginner to lead."
+      },
+      {
+        "title": "Answer the questions",
+        "desc": "A timed test with different questions on every generation: multiple choice and open questions."
+      },
+      {
+        "title": "Get your grading",
+        "desc": "Detailed score, question-by-question feedback and a revision plan focused on your weak points."
+      }
+    ],
+    "benefitsTitle": "What you get",
+    "benefits": [
+      {
+        "title": "Different tests every time",
+        "desc": "Each generation produces new questions, so you never see the same topic twice."
+      },
+      {
+        "title": "Detailed grading",
+        "desc": "Every answer is scored with an explanation, not just an overall number."
+      },
+      {
+        "title": "A revision plan per tech",
+        "desc": "Your weak points are grouped by technology so you know what to review first."
+      },
+      {
+        "title": "Progress tracking",
+        "desc": "See your progress over time and spot which technologies improve the fastest."
+      },
+      {
+        "title": "XP and badges",
+        "desc": "Every graded test earns XP and can unlock badges."
+      },
+      {
+        "title": "A daily streak",
+        "desc": "Practice regularly and keep your streak alive without breaking it."
+      },
+      {
+        "title": "A score history",
+        "desc": "Find all your past results and compare your performance from one session to the next."
+      },
+      {
+        "title": "XP per technology",
+        "desc": "Earn experience on each tech and measure your skill growth technology by technology."
+      }
+    ],
+    "levelsTitle": "Visible progress",
+    "levelsSubtitle": "From your first test to lead level: every session brings you closer to your goal.",
+    "recruiterTitle": "Hiring? Test your candidates without friction",
+    "recruiterText": "LevelDev lets you evaluate your candidates' technical skills through a simple link to share.",
+    "recruiterBullets": [
+      "A shareable link: the candidate takes the test with nothing to install.",
+      "No account needed for the candidate: they receive a link and start right away.",
+      "Custom tests: choose the technologies and level that fit the role."
+    ],
+    "recruiterCta": "Create a recruiter account",
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "Are the tests the same every time?",
+        "a": "No. Every test is generated on demand by AI: questions vary from one session to another, even on the same technologies."
+      },
+      {
+        "q": "Does the candidate need to sign up to take a test?",
+        "a": "For candidates practicing on their own, yes: a free account is required to track progress. For tests sent by a recruiter via a link, the candidate answers directly without creating an account."
+      },
+      {
+        "q": "Who grades the answers?",
+        "a": "Grading is automatic, done by an AI model that scores each answer and produces detailed feedback plus a revision plan."
+      },
+      {
+        "q": "Is the service free?",
+        "a": "Yes, candidate practice is free. Recruiters have a dedicated space to create and share tests."
+      },
+      {
+        "q": "Is LevelDev available in French and English?",
+        "a": "Yes. The interface is available in French and English, and the language of generated tests can be chosen at creation."
+      }
+    ],
+    "finalTitle": "Ready to level up?",
+    "finalSubtitle": "Join the candidates who practice regularly with LevelDev and arrive better prepared for their interviews.",
+    "footerContact": "Contact"
   },
   "common": {
     "loading": "Loading…",

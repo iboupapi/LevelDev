@@ -4,16 +4,106 @@
     "tagline": "Entraînez-vous aux entretiens techniques, propulsez votre carrière."
   },
   "landing": {
-    "title": "Maîtrisez vos entretiens techniques",
-    "subtitle": "Des tests générés par IA, adaptés à vos technologies et à votre niveau. Feedback immédiat et plan de révision personnalisé.",
-    "ctaCandidate": "Commencer à m'entraîner",
-    "ctaRecruiter": "Recruter avec LevelDev",
-    "features": {
-      "personalized": "Tests générés par IA, jamais identiques",
-      "feedback": "Correction détaillée et plan de révision",
-      "progress": "Suivi de progression par technologie",
-      "hiring": "Tests sur mesure pour vos recrutements"
-    }
+    "title": "Monte de niveau avant ton prochain entretien technique",
+    "subtitle": "Des tests techniques générés par IA, calqués sur ton niveau et tes technologies. Correction détaillée et plan de révision pour progresser à chaque session.",
+    "ctaCandidate": "Commencer gratuitement",
+    "ctaRecruiter": "Espace recruteur",
+    "heroNote": "Gratuit pour les candidats · aucune carte requise",
+    "preview": {
+      "scoreLabel": "Score",
+      "xpLabel": "XP total",
+      "xpValue": "720 XP",
+      "badge": "Badge débloqué",
+      "techs": "Technos",
+      "streak": "Série en cours",
+      "nextLevel": "Niveau suivant à 800 XP"
+    },
+    "howTitle": "Comment ça marche",
+    "steps": [
+      {
+        "title": "Choisis tes technos",
+        "desc": "Sélectionne les technologies visées et ton niveau, du débutant au lead."
+      },
+      {
+        "title": "Réponds aux questions",
+        "desc": "Un test chronométré avec des questions différentes à chaque génération : QCM et questions ouvertes."
+      },
+      {
+        "title": "Reçois ta correction",
+        "desc": "Score détaillé, feedback question par question et plan de révision ciblé sur tes points faibles."
+      }
+    ],
+    "benefitsTitle": "Ce que tu obtiens",
+    "benefits": [
+      {
+        "title": "Des tests différents à chaque fois",
+        "desc": "Chaque génération produit de nouvelles questions, pour ne jamais tomber sur un sujet déjà vu."
+      },
+      {
+        "title": "Une correction détaillée",
+        "desc": "Chaque réponse est notée avec une explication, pas juste un score global."
+      },
+      {
+        "title": "Un plan de révision par techno",
+        "desc": "Tes points faibles sont regroupés par technologie pour savoir quoi retravailler en priorité."
+      },
+      {
+        "title": "Un suivi de progression",
+        "desc": "Visualise ta progression dans le temps et repère les technologies qui progressent le plus vite."
+      },
+      {
+        "title": "XP et badges",
+        "desc": "Chaque test réussi rapporte de l'XP et peut débloquer des badges."
+      },
+      {
+        "title": "Une série de jours",
+        "desc": "Entraîne-toi régulièrement et fais grimper ta série sans la casser."
+      },
+      {
+        "title": "Un historique de tes scores",
+        "desc": "Retrouve tous tes résultats passés et compare tes performances d'une session à l'autre."
+      },
+      {
+        "title": "De l'XP par technologie",
+        "desc": "Gagne de l'expérience sur chaque techno et mesure ta montée en compétence tech par tech."
+      }
+    ],
+    "levelsTitle": "Une progression visible",
+    "levelsSubtitle": "Du premier test au niveau lead : chaque session te rapproche de ton objectif.",
+    "recruiterTitle": "Vous recrutez ? Testez vos candidats sans friction",
+    "recruiterText": "LevelDev permet d'évaluer les compétences techniques de vos candidats via un lien simple à partager.",
+    "recruiterBullets": [
+      "Un lien partageable : le candidat passe le test sans rien installer.",
+      "Pas besoin de compte pour le candidat : il reçoit un lien et commence directement.",
+      "Des tests sur mesure : choisissez les technologies et le niveau adaptés au poste."
+    ],
+    "recruiterCta": "Créer un compte recruteur",
+    "faqTitle": "Questions fréquentes",
+    "faq": [
+      {
+        "q": "Les tests sont-ils identiques à chaque fois ?",
+        "a": "Non. Chaque test est généré à la demande par IA : les questions varient d'une session à l'autre, même sur les mêmes technologies."
+      },
+      {
+        "q": "Le candidat doit-il s'inscrire pour passer un test ?",
+        "a": "Pour les candidats qui s'entraînent eux-mêmes, oui : un compte gratuit est nécessaire pour suivre la progression. Pour les tests envoyés par un recruteur via un lien, le candidat répond directement sans créer de compte."
+      },
+      {
+        "q": "Qui corrige les réponses ?",
+        "a": "La correction est automatique, réalisée par un modèle d'IA qui note chaque réponse et produit un feedback détaillé ainsi qu'un plan de révision."
+      },
+      {
+        "q": "Le service est-il gratuit ?",
+        "a": "Oui, l'entraînement des candidats est gratuit. Les recruteurs disposent d'un espace dédié pour créer et partager des tests."
+      },
+      {
+        "q": "LevelDev est-il disponible en français et en anglais ?",
+        "a": "Oui. L'interface est disponible en français et en anglais, et la langue des tests générés peut être choisie à la création."
+      }
+    ],
+    "finalTitle": "Prêt à passer au niveau supérieur ?",
+    "finalSubtitle": "Rejoins les candidats qui s'entraînent régulièrement avec LevelDev et arrivent mieux préparés à leurs entretiens.",
+    "footerContact": "Contact"
   },
   "common": {
     "loading": "Chargement…",

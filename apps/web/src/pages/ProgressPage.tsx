@@ -3,7 +3,25 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import type { ProgressDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
-import { Alert, BackLink } from "../components/ui.js";
+import { Alert, BackLink, Badge, Card, ProgressBar, StatusPill } from "../components/ui.js";
+import { AppShell } from "../components/AppShell.js";
+
+/** Seuils XP du niveau (miroir de LEVEL_THRESHOLDS côté API). */
+const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500] as const;
+
+function FlameIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+    </svg>
+  );
+}
 
 function TechnoChart({ points }: { points: { date: string; score: number }[] }) {
   if (points.length === 0) return null;
@@ -39,13 +57,17 @@ export function ProgressPage() {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <AppShell>
         <Alert kind="error">{t("common.error")}</Alert>
-      </main>
+      </AppShell>
     );
   }
   if (!data) {
-    return <main className="p-8 text-center">{t("common.loading")}</main>;
+    return (
+      <AppShell>
+        <p className="text-center text-muted-foreground">{t("common.loading")}</p>
+      </AppShell>
+    );
   }
 
   const g = data.gamification;
@@ -63,108 +85,138 @@ export function ProgressPage() {
     .filter((a) => a.scorePercent !== null)
     .map((a) => ({ date: a.createdAt, score: a.scorePercent ?? 0 }));
 
+  // Progression XP dans le niveau courant.
+  const levelStart = LEVEL_THRESHOLDS[g.level - 1] ?? 0;
+  const levelEnd =
+    g.nextLevelXp ?? LEVEL_THRESHOLDS[Math.min(g.level, LEVEL_THRESHOLDS.length - 1)] ?? levelStart;
+  const xpPct =
+    levelEnd > levelStart
+      ? Math.min(100, Math.max(0, ((g.totalXp - levelStart) / (levelEnd - levelStart)) * 100))
+      : 100;
+
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
+    <AppShell>
       <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{t("nav.progress")}</h1>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-4">
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-xs text-muted-foreground">{t("gamif.level")}</div>
-          <div className="text-2xl font-bold">{g.level}</div>
-          {g.nextLevelXp !== null ? (
-            <div className="text-xs text-muted-foreground">
-              {t("gamif.nextLevel", { xp: g.nextLevelXp })}
+      {/* Vue d'ensemble */}
+      <Card className="mt-6 border-primary/25 bg-primary/5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 text-lg font-bold text-primary">
+              {g.level}
             </div>
-          ) : null}
-        </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-xs text-muted-foreground">{t("gamif.totalXp")}</div>
-          <div className="text-2xl font-bold">{g.totalXp}</div>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-xs text-muted-foreground">{t("gamif.streak")}</div>
-          <div className="text-2xl font-bold">{g.streak} j</div>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-xs text-muted-foreground">{t("gamif.gradedTests")}</div>
-          <div className="text-2xl font-bold">{g.gradedAttempts}</div>
-        </div>
-      </section>
-
-      {g.badges.length > 0 ? (
-        <section className="mt-6 rounded-lg border border-border bg-card p-5">
-          <h2 className="font-semibold">{t("gamif.badges")}</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {g.badges.map((b) => (
-              <span
-                key={b.badge}
-                className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-sm"
-              >
-                {t(`badgeNames.${b.badge}`)}
-              </span>
-            ))}
+            <div className="min-w-0">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {t("gamif.level")}
+              </div>
+              <div className="text-lg font-bold">{g.totalXp} XP</div>
+              <div className="mt-2 max-w-48">
+                <ProgressBar value={xpPct} />
+              </div>
+              {g.nextLevelXp !== null ? (
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {t("gamif.nextLevel", { xp: g.nextLevelXp })}
+                </div>
+              ) : null}
+            </div>
           </div>
-        </section>
-      ) : null}
+          <div className="flex gap-6 text-sm">
+            <div>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <FlameIcon className="h-3.5 w-3.5 text-warning" />
+                {t("gamif.streak")}
+              </div>
+              <div className="text-lg font-bold">{g.streak}</div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">{t("gamif.gradedTests")}</div>
+              <div className="text-lg font-bold">{g.gradedAttempts}</div>
+            </div>
+          </div>
+        </div>
+      </Card>
 
+      {/* Badges */}
+      <Card className="mt-6">
+        <h2 className="font-semibold">{t("gamif.badges")}</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {g.badges.length > 0 ? (
+            g.badges.map((b) => <Badge key={b.badge}>{t(`badgeNames.${b.badge}`)}</Badge>)
+          ) : (
+            <p className="text-sm text-muted-foreground">—</p>
+          )}
+        </div>
+      </Card>
+
+      {/* XP par technologie */}
       {g.perTechno.length > 0 ? (
-        <section className="mt-6 rounded-lg border border-border bg-card p-5">
+        <Card className="mt-6">
           <h2 className="font-semibold">{t("gamif.perTechno")}</h2>
-          <ul className="mt-2 space-y-2 text-sm">
+          <ul className="mt-3 space-y-2">
             {g.perTechno.map((tp) => (
-              <li key={tp.technoSlug} className="flex items-center gap-3">
-                <span className="w-36 truncate">{tp.technoSlug}</span>
-                <span className="w-16 text-right">{tp.xp} XP</span>
-                <span className="text-xs text-muted-foreground">Nv {tp.level}</span>
+              <li
+                key={tp.technoSlug}
+                className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2"
+              >
+                <span className="w-36 truncate text-sm font-medium">{tp.technoSlug}</span>
+                <span className="w-20 text-right text-sm font-semibold">{tp.xp} XP</span>
+                <StatusPill tone="primary">
+                  {t("gamif.level")} {tp.level}
+                </StatusPill>
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       ) : null}
 
-      <section className="mt-6 rounded-lg border border-border bg-card p-5">
+      {/* Historique des scores */}
+      <Card className="mt-6">
         <h2 className="font-semibold">{t("gamif.scoreHistory")}</h2>
         {data.attempts.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">{t("gamif.noData")}</p>
         ) : (
           <>
-            <div className="mt-3">
-              <div className="mb-1 text-xs text-muted-foreground">global</div>
+            <div className="mt-4">
+              <div className="mb-1 text-xs font-medium text-muted-foreground">global</div>
               <TechnoChart points={globalSeries} />
             </div>
             <div className="mt-4 space-y-4">
               {[...techSeries.entries()].map(([slug, points]) => (
                 <div key={slug}>
-                  <div className="mb-1 text-xs text-muted-foreground">{slug}</div>
+                  <div className="mb-1 text-xs font-medium text-muted-foreground">{slug}</div>
                   <TechnoChart points={points} />
                 </div>
               ))}
             </div>
-            <ul className="mt-4 space-y-1 text-sm">
+            <ul className="mt-4 space-y-1 border-t border-border/60 pt-3 text-sm">
               {[...data.attempts]
                 .reverse()
                 .slice(0, 20)
                 .map((a) => (
                   <li
                     key={a.id}
-                    className="flex items-center justify-between border-t border-border pt-1"
+                    className="flex items-center justify-between gap-3 border-b border-border/40 py-1.5 last:border-0"
                   >
-                    <span className="truncate">
+                    <span className="min-w-0 truncate">
                       <Link to={`/attempts/${a.id}/result`} className="hover:underline">
                         {a.testTitle}
                       </Link>
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {new Date(a.createdAt).toLocaleDateString()}
                     </span>
-                    <span className="font-medium">{a.scorePercent ?? "—"} %</span>
+                    <StatusPill
+                      tone={a.scorePercent !== null && a.scorePercent >= 70 ? "success" : "muted"}
+                    >
+                      {a.scorePercent ?? "—"} %
+                    </StatusPill>
                   </li>
                 ))}
             </ul>
           </>
         )}
-      </section>
-    </main>
+      </Card>
+    </AppShell>
   );
 }

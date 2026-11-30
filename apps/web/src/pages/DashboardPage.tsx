@@ -186,7 +186,7 @@ function AttemptRow({ attempt }: { attempt: AttemptListItemDto }) {
 
 export function DashboardPage() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const { data: tests, isLoading: testsLoading } = useQuery({
@@ -211,11 +211,6 @@ export function DashboardPage() {
     queryFn: () => apiFetch<ProgressDto>("/progress"),
     enabled: !isRecruiter,
   });
-  const onLogout = async () => {
-    await logout();
-    navigate("/", { replace: true });
-  };
-
   const attemptByTest = new Map((attempts ?? []).map((a) => [a.testId, a]));
 
   return (
@@ -228,33 +223,12 @@ export function DashboardPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          {!isRecruiter ? (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                navigate("/progress");
-              }}
-            >
-              {t("nav.progress")}
-            </Button>
-          ) : null}
           <Button
             onClick={() => {
               navigate("/tests/new");
             }}
           >
             {isRecruiter ? t("company.newTest") : t("nav.newTest")}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              navigate("/settings");
-            }}
-          >
-            {t("nav.settings")}
-          </Button>
-          <Button variant="secondary" onClick={() => void onLogout()}>
-            {t("auth.logout")}
           </Button>
         </div>
       </header>

@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import type {
+  ChangePasswordInput,
   DeleteAccountInput,
   ForgotPasswordInput,
   LoginInput,
   RegisterInput,
   ResetPasswordInput,
+  UpdateProfileInput,
 } from "@leveldev/shared";
 import { AppError } from "../../common/AppError.js";
 import { asyncHandler, created, ok } from "../../common/http.js";
@@ -36,6 +38,20 @@ export const authController = {
   me: asyncHandler(async (req: Request, res: Response) => {
     if (!req.user) throw AppError.unauthorized();
     ok(res, await authService.getMe(req.user.id));
+  }),
+
+  updateMe: asyncHandler(async (req: Request, res: Response) => {
+    if (!req.user) throw AppError.unauthorized();
+    const input = req.body as UpdateProfileInput;
+    ok(res, await authService.updateProfile(req.user.id, input));
+  }),
+
+  changePassword: asyncHandler(async (req: Request, res: Response) => {
+    if (!req.user) throw AppError.unauthorized();
+    const input = req.body as ChangePasswordInput;
+    const refreshToken = req.cookies[REFRESH_COOKIE_NAME] as string | undefined;
+    await authService.changePassword(req.user.id, input, refreshToken);
+    res.status(204).end();
   }),
 
   deleteMe: asyncHandler(async (req: Request, res: Response) => {

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../lib/api.js";
-import { Alert, Button, Input } from "../components/ui.js";
+import { Alert, BackLink, Button, Input } from "../components/ui.js";
 
 interface Detail {
   id: string;
@@ -75,6 +75,7 @@ export function CompanySharePage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{test.title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("company.share")}</p>
 

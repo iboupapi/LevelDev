@@ -28,6 +28,13 @@ export const usersRepository = {
     });
   },
 
+  updateName(userId: string, name: string): Promise<User> {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { name },
+    });
+  },
+
   markEmailVerified(userId: string): Promise<User> {
     return prisma.user.update({
       where: { id: userId },
@@ -60,6 +67,13 @@ export const usersRepository = {
   revokeAllUserRefreshTokens(userId: string): Promise<{ count: number }> {
     return prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  },
+
+  revokeOtherRefreshTokens(userId: string, keepTokenHash: string): Promise<{ count: number }> {
+    return prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null, tokenHash: { not: keepTokenHash } },
       data: { revokedAt: new Date() },
     });
   },

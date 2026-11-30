@@ -114,6 +114,8 @@
     "submit": "Submit",
     "next": "Next",
     "previous": "Previous",
+    "back": "Back",
+    "saved": "Saved",
     "language": "Language"
   },
   "auth": {
@@ -157,7 +159,8 @@
     "newTest": "New test",
     "history": "History",
     "recruit": "Recruiting",
-    "progress": "Progress"
+    "progress": "Progress",
+    "settings": "Settings"
   },
   "levels": {
     "BEGINNER": "Beginner",
@@ -352,5 +355,24 @@
     "deleteButton": "Delete permanently",
     "deleting": "Deleting…",
     "deleteError": "Deletion failed. Check your password."
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "profileDesc": "Your display name in the app.",
+    "email": "Email",
+    "role": "Role",
+    "security": "Security",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "updatePassword": "Update password",
+    "passwordUpdated": "Password updated. Other devices have been signed out.",
+    "wrongPassword": "Current password is incorrect.",
+    "preferences": "Preferences",
+    "languageDesc": "Interface display language.",
+    "dangerZone": "Danger zone",
+    "saveError": "Could not save. Please try again."
   }
 }

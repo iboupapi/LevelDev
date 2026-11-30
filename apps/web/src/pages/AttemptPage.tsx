@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import type { AttemptDto, AttemptQuestionDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
-import { Alert, Button } from "../components/ui.js";
+import { Alert, BackLink, Button } from "../components/ui.js";
 
 function formatTime(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -146,6 +146,7 @@ export function AttemptPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
+      <BackLink to="/dashboard" className="mb-4" />
       <header className="flex items-center justify-between border-b border-border pb-4">
         <div>
           <h1 className="text-xl font-bold">{attempt.test.title}</h1>

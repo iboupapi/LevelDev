@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../lib/api.js";
-import { Alert, Button } from "../components/ui.js";
+import { Alert, BackLink, Button } from "../components/ui.js";
 
 interface ReviewQuestion {
   id: string;
@@ -74,6 +74,7 @@ export function CompanyReviewPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{detail.title}</h1>
       {detail.status === "GENERATING" ? (
         <p className="mt-4 text-muted-foreground">{t("company.waitGeneration")}</p>

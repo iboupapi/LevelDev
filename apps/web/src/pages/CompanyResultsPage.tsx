@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { apiDownload, apiFetch } from "../lib/api.js";
-import { Alert } from "../components/ui.js";
+import { Alert, BackLink } from "../components/ui.js";
 
 interface ResultRow {
   id: string;
@@ -48,6 +48,7 @@ export function CompanyResultsPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <div className="flex items-center justify-between">
+        <BackLink to="/dashboard" className="mb-4" />
         <h1 className="text-2xl font-bold">{t("company.results")}</h1>
         <button
           type="button"

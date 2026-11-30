@@ -8,9 +8,13 @@ void i18n.use(initReactI18next).init({
     fr: { translation: fr },
     en: { translation: en },
   },
-  lng: "fr",
+  lng: localStorage.getItem("ld_lang") ?? "fr",
   fallbackLng: "fr",
   interpolation: { escapeValue: false },
+});
+
+i18n.on("languageChanged", (lng) => {
+  localStorage.setItem("ld_lang", lng);
 });
 
 export default i18n;

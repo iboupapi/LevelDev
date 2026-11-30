@@ -2,7 +2,14 @@ import argon2 from "argon2";
 import type { Response } from "express";
 import type { User } from "@prisma/client";
 import { prisma } from "../../common/prisma.js";
-import type { AuthResponse, LoginInput, PublicUser, RegisterInput } from "@leveldev/shared";
+import type {
+  AuthResponse,
+  ChangePasswordInput,
+  LoginInput,
+  PublicUser,
+  RegisterInput,
+  UpdateProfileInput,
+} from "@leveldev/shared";
 import { AppError } from "../../common/AppError.js";
 import { getEnv } from "../../config/env.js";
 import { usersRepository } from "../users/users.repository.js";
@@ -95,6 +102,31 @@ export const authService = {
     const user = await usersRepository.findById(userId);
     if (!user) throw AppError.unauthorized("User not found");
     return toPublicUser(user);
+  },
+
+  async updateProfile(userId: string, input: UpdateProfileInput): Promise<PublicUser> {
+    const user = await usersRepository.findById(userId);
+    if (!user) throw AppError.unauthorized("User not found");
+    const updated = await usersRepository.updateName(userId, input.name);
+    return toPublicUser(updated);
+  },
+
+  async changePassword(
+    userId: string,
+    input: ChangePasswordInput,
+    currentRefreshToken?: string,
+  ): Promise<void> {
+    const user = await usersRepository.findById(userId);
+    if (!user) throw AppError.unauthorized("User not found");
+    const valid = await argon2.verify(user.passwordHash, input.currentPassword).catch(() => false);
+    if (!valid) throw AppError.unauthorized("Invalid password");
+
+    const passwordHash = await argon2.hash(input.newPassword, { type: argon2.argon2id });
+    await usersRepository.updatePasswordHash(userId, passwordHash);
+    // Révoque les autres sessions ; la session courante reste active.
+    if (currentRefreshToken) {
+      await usersRepository.revokeOtherRefreshTokens(userId, hashToken(currentRefreshToken));
+    }
   },
 
   async deleteAccount(userId: string, password: string, res: Response): Promise<void> {

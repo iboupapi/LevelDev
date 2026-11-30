@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AttemptResultDto, AttemptResultQuestionDto } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
-import { Alert, Button } from "../components/ui.js";
+import { Alert, BackLink, Button } from "../components/ui.js";
 
 const REPORT_REASONS = [
   "WRONG_ANSWER",
@@ -268,6 +268,7 @@ export function ResultPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">
         {t("result.title")} — {result.test.title}
       </h1>

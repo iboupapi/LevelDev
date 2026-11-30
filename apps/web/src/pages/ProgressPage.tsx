@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import type { ProgressDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
-import { Alert } from "../components/ui.js";
+import { Alert, BackLink } from "../components/ui.js";
 
 function TechnoChart({ points }: { points: { date: string; score: number }[] }) {
   if (points.length === 0) return null;
@@ -65,6 +65,7 @@ export function ProgressPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{t("nav.progress")}</h1>
 
       <section className="mt-6 grid gap-4 sm:grid-cols-4">

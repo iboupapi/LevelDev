@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { CreateTestInput, TestLevel } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
 import { useAuth } from "../lib/auth.js";
-import { Alert, Button, Field, Input } from "../components/ui.js";
+import { Alert, BackLink, Button, Field, Input } from "../components/ui.js";
 import type { TestDto } from "@leveldev/shared";
 
 interface TechOption {
@@ -128,6 +128,7 @@ export function TestNewPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{t("tests.new")}</h1>
       <form onSubmit={(e) => void onSubmit(e)} className="mt-6 space-y-5">
         {isRecruiter ? (

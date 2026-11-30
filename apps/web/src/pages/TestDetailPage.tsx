@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TestDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
-import { Alert, Button } from "../components/ui.js";
+import { Alert, BackLink, Button } from "../components/ui.js";
 
 interface StartResponse {
   attemptId: string;
@@ -70,6 +70,7 @@ export function TestDetailPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{test.title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {t(`levels.${test.level}`)} · {test.questionCount} questions · {test.durationMinutes} min ·{" "}

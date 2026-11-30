@@ -2,8 +2,17 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../common/prisma.js";
 import { logger } from "../../common/logger.js";
 
-/** XP par question = ratio × XP_PER_QUESTION (max 12 par question). */
+/** XP par question = ratio × XP_PER_QUESTION × multiplicateur de niveau. */
 export const XP_PER_QUESTION = 12;
+
+/** Multiplicateur d'XP selon le niveau du test (plus le test est dur, plus on gagne d'XP). */
+export const LEVEL_XP_MULTIPLIER: Record<string, number> = {
+  BEGINNER: 1,
+  JUNIOR: 1.25,
+  MID: 1.5,
+  SENIOR: 2,
+  LEAD: 2.5,
+};
 
 /** Seuils de niveau global et par techno (XP cumulés). */
 export const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500] as const;
@@ -26,14 +35,17 @@ export function levelForXp(xp: number): number {
 }
 
 /** Calcule l'XP d'une tentative depuis les ratios par question. */
-export function computeAttemptXp(graded: { ratio: number | null; technoSlug: string }[]): {
+export function computeAttemptXp(
+  graded: { ratio: number | null; technoSlug: string }[],
+  multiplier = 1,
+): {
   total: number;
   perTechno: Map<string, number>;
 } {
   const perTechno = new Map<string, number>();
   let total = 0;
   for (const g of graded) {
-    const xp = Math.round((g.ratio ?? 0) * XP_PER_QUESTION);
+    const xp = Math.round((g.ratio ?? 0) * XP_PER_QUESTION * multiplier);
     total += xp;
     perTechno.set(g.technoSlug, (perTechno.get(g.technoSlug) ?? 0) + xp);
   }
@@ -124,7 +136,13 @@ export async function awardAttemptXp(
 ): Promise<{ xpEarned: number; newBadges: Badge[] }> {
   const attempt = await prisma.attempt.findUnique({
     where: { id: attemptId },
-    select: { id: true, userId: true, status: true, xpEarned: true },
+    select: {
+      id: true,
+      userId: true,
+      status: true,
+      xpEarned: true,
+      test: { select: { level: true } },
+    },
   });
   if (!attempt?.userId || attempt.status !== "GRADED" || attempt.xpEarned !== null) {
     // Déjà crédité ou non éligible : rien de nouveau à attribuer.
@@ -132,7 +150,8 @@ export async function awardAttemptXp(
   }
 
   const userId = attempt.userId;
-  const { total, perTechno } = computeAttemptXp(graded);
+  const multiplier = LEVEL_XP_MULTIPLIER[attempt.test.level] ?? 1;
+  const { total, perTechno } = computeAttemptXp(graded, multiplier);
   try {
     await prisma.$transaction(async (tx) => {
       await tx.xpEvent.create({

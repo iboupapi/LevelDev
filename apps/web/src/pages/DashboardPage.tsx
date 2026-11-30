@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -6,15 +5,7 @@ import type { AttemptListItemDto, ProgressDto, TestDto } from "@leveldev/shared"
 import { useAuth } from "../lib/auth.js";
 import { apiFetch } from "../lib/api.js";
 import { AppShell } from "../components/AppShell.js";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Input,
-  ProgressBar,
-  StatusPill,
-} from "../components/ui.js";
+import { Badge, Button, Card, EmptyState, ProgressBar, StatusPill } from "../components/ui.js";
 import type { StatusTone } from "../components/ui.js";
 
 interface CompanyTestItem {
@@ -220,27 +211,9 @@ export function DashboardPage() {
     queryFn: () => apiFetch<ProgressDto>("/progress"),
     enabled: !isRecruiter,
   });
-  const [deletePassword, setDeletePassword] = useState("");
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
   const onLogout = async () => {
     await logout();
     navigate("/", { replace: true });
-  };
-
-  const onDeleteAccount = async () => {
-    setDeleting(true);
-    setDeleteError(null);
-    try {
-      await apiFetch("/auth/me", { method: "DELETE", body: { password: deletePassword } });
-      await logout();
-      navigate("/", { replace: true });
-    } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : t("account.deleteError"));
-    } finally {
-      setDeleting(false);
-    }
   };
 
   const attemptByTest = new Map((attempts ?? []).map((a) => [a.testId, a]));
@@ -271,6 +244,14 @@ export function DashboardPage() {
             }}
           >
             {isRecruiter ? t("company.newTest") : t("nav.newTest")}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              navigate("/settings");
+            }}
+          >
+            {t("nav.settings")}
           </Button>
           <Button variant="secondary" onClick={() => void onLogout()}>
             {t("auth.logout")}
@@ -411,32 +392,6 @@ export function DashboardPage() {
           </ul>
         </section>
       ) : null}
-
-      <section className="mt-10 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-        <h2 className="font-semibold text-destructive">{t("account.deleteTitle")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("account.deleteWarning")}</p>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <Input
-            type="password"
-            value={deletePassword}
-            onChange={(e) => {
-              setDeletePassword(e.target.value);
-            }}
-            placeholder={t("account.passwordPlaceholder")}
-            className="w-full sm:max-w-xs"
-          />
-          <Button
-            variant="destructive"
-            disabled={deleting || deletePassword.length === 0}
-            onClick={() => {
-              void onDeleteAccount();
-            }}
-          >
-            {deleting ? t("account.deleting") : t("account.deleteButton")}
-          </Button>
-        </div>
-        {deleteError ? <p className="mt-2 text-sm text-destructive">{deleteError}</p> : null}
-      </section>
     </AppShell>
   );
 }

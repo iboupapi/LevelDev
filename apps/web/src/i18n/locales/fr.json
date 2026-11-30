@@ -114,6 +114,8 @@
     "submit": "Valider",
     "next": "Suivant",
     "previous": "Précédent",
+    "back": "Retour",
+    "saved": "Enregistré",
     "language": "Langue"
   },
   "auth": {
@@ -157,7 +159,8 @@
     "newTest": "Nouveau test",
     "history": "Historique",
     "recruit": "Recrutement",
-    "progress": "Progression"
+    "progress": "Progression",
+    "settings": "Réglages"
   },
   "levels": {
     "BEGINNER": "Débutant",
@@ -352,5 +355,24 @@
     "deleteButton": "Supprimer définitivement",
     "deleting": "Suppression…",
     "deleteError": "Suppression impossible. Vérifiez votre mot de passe."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "profile": "Profil",
+    "profileDesc": "Votre nom affiché dans l'application.",
+    "email": "Email",
+    "role": "Rôle",
+    "security": "Sécurité",
+    "changePassword": "Changer le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmNewPassword": "Confirmer le nouveau mot de passe",
+    "updatePassword": "Mettre à jour le mot de passe",
+    "passwordUpdated": "Mot de passe mis à jour. Les autres appareils ont été déconnectés.",
+    "wrongPassword": "Mot de passe actuel incorrect.",
+    "preferences": "Préférences",
+    "languageDesc": "Langue d'affichage de l'interface.",
+    "dangerZone": "Zone dangereuse",
+    "saveError": "Enregistrement impossible. Réessayez."
   }
 }

@@ -6,6 +6,7 @@ import {
   computeStreak,
   levelForXp,
   XP_PER_QUESTION,
+  LEVEL_XP_MULTIPLIER,
   BADGES,
 } from "./gamification.service.js";
 
@@ -92,7 +93,8 @@ describe("awardAttemptXp", () => {
       { ratio: 0.5, technoSlug: "javascript" },
     ];
     const res = await awardAttemptXp(attempt.id, graded);
-    const expected = XP_PER_QUESTION + Math.round(0.5 * XP_PER_QUESTION);
+    // Le test fixture est de niveau JUNIOR → multiplicateur LEVEL_XP_MULTIPLIER.JUNIOR.
+    const expected = computeAttemptXp(graded, LEVEL_XP_MULTIPLIER.JUNIOR ?? 1).total;
     expect(res.xpEarned).toBe(expected);
     expect(res.newBadges).toContain(BADGES.FIRST_TEST);
 

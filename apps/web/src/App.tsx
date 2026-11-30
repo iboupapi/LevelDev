@@ -56,6 +56,9 @@ const PrivacyPage = lazy(() =>
 const TermsPage = lazy(() =>
   import("./pages/LegalPages.js").then((m) => ({ default: m.TermsPage })),
 );
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage.js").then((m) => ({ default: m.SettingsPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -129,6 +132,14 @@ export function App() {
                 element={
                   <RequireAuth>
                     <ProgressPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <RequireAuth>
+                    <SettingsPage />
                   </RequireAuth>
                 }
               />

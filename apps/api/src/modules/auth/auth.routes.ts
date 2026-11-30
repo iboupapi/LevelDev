@@ -2,11 +2,13 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { getEnv } from "../../config/env.js";
 import {
+  changePasswordSchema,
   deleteAccountSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  updateProfileSchema,
 } from "@leveldev/shared";
 import { validateBody } from "../../common/http.js";
 import { authController } from "./auth.controller.js";
@@ -40,6 +42,13 @@ authRouter.post(
 authRouter.post("/reset-password", validateBody(resetPasswordSchema), authController.resetPassword);
 authRouter.post("/verify-email", authController.verifyEmail);
 authRouter.get("/me", authenticate, authController.me);
+authRouter.patch("/me", authenticate, validateBody(updateProfileSchema), authController.updateMe);
+authRouter.post(
+  "/change-password",
+  authenticate,
+  validateBody(changePasswordSchema),
+  authController.changePassword,
+);
 authRouter.delete(
   "/me",
   authenticate,

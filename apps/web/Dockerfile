@@ -22,5 +22,9 @@ RUN pnpm --filter @leveldev/shared build \
 
 FROM nginx:1.27-alpine AS runtime
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
+# Template envsubst : l'entrypoint nginx substitue ${API_UPSTREAM} et ${PORT}
+# au démarrage (filtre pour ne pas toucher les variables nginx $uri, $host...).
+COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
+ENV NGINX_ENVSUBST_FILTER=API_UPSTREAM|PORT
+ENV PORT=10000
+EXPOSE 10000

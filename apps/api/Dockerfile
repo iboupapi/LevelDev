@@ -4,6 +4,9 @@
 FROM node:22-alpine AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
+# openssl requis par les postinstall Prisma (@prisma/engines) pour détecter
+# la bonne version d'OpenSSL et télécharger les bons engines.
+RUN apk add --no-cache openssl
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 WORKDIR /app
 
@@ -28,7 +31,8 @@ FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable && corepack prepare pnpm@9.15.0 --activate \
+RUN apk add --no-cache openssl \
+ && corepack enable && corepack prepare pnpm@9.15.0 --activate \
  && addgroup -S app && adduser -S app -G app
 WORKDIR /app
 
@@ -43,6 +47,9 @@ COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=build /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
+# node_modules est copié depuis le stage build (propriétaire root) :
+# le user app doit pouvoir y écrire (prisma engines, etc.).
+RUN chown -R app:app /app
 USER app
 EXPOSE 4000
 WORKDIR /app/apps/api

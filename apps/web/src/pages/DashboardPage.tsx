@@ -257,17 +257,7 @@ export function DashboardPage() {
 
       {isRecruiter ? (
         <section className="mt-8">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{t("company.myTests")}</h2>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                navigate("/tests/new");
-              }}
-            >
-              {t("company.newTest")}
-            </Button>
-          </div>
+          <h2 className="text-lg font-semibold">{t("company.myTests")}</h2>
           {companyTests === undefined ? (
             <p className="mt-3 text-sm text-muted-foreground">{t("common.loading")}</p>
           ) : companyTests.length === 0 ? (

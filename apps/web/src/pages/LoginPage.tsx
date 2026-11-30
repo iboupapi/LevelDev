@@ -8,7 +8,7 @@ import { emailSchema } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
 import { ApiError } from "../lib/api.js";
 import { Alert, Button, Field, Input, PasswordInput } from "../components/ui.js";
-import { AuthShell } from "../components/AppShell.js";
+import { AuthAside, AuthShell } from "../components/AppShell.js";
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -49,7 +49,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell>
+    <AuthShell aside={<AuthAside />}>
       <h1 className="text-center text-2xl font-bold">{t("auth.login")}</h1>
       <form
         onSubmit={(e) => {

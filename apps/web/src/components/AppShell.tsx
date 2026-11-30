@@ -1,9 +1,18 @@
 import type { ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LayoutDashboard, LogOut, PlusCircle, Settings, TrendingUp } from "lucide-react";
+import {
+  Award,
+  ClipboardCheck,
+  Dices,
+  LayoutDashboard,
+  LogOut,
+  PlusCircle,
+  Settings,
+  TrendingUp,
+} from "lucide-react";
 import { useAuth } from "../lib/auth.js";
-import { Button, Card } from "./ui.js";
+import { Badge, Button, Card } from "./ui.js";
 
 function Brand({ className = "" }: { className?: string }) {
   return (
@@ -96,8 +105,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Shell auth : page centrée avec logo, sans nav (login/register/reset). */
-export function AuthShell({ children }: { children: ReactNode }) {
+/** Shell auth : formulaire centré, avec colonne avantages sur desktop. */
+export function AuthShell({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border/60">
@@ -107,10 +116,54 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-10">
-        <Card padded className="w-full max-w-sm">
-          {children}
-        </Card>
+        <div
+          className={`grid w-full items-center gap-10 ${
+            aside ? "max-w-4xl lg:grid-cols-2" : "max-w-sm"
+          }`}
+        >
+          <Card padded className="w-full max-w-sm justify-self-center lg:justify-self-end">
+            {children}
+          </Card>
+          {aside ? <div className="hidden lg:block">{aside}</div> : null}
+        </div>
       </main>
+    </div>
+  );
+}
+
+const ASIDE_ICONS = [Dices, ClipboardCheck, Award] as const;
+const ASIDE_BENEFITS = ["landing.benefits.0", "landing.benefits.1", "landing.benefits.4"] as const;
+
+/** Colonne de droite des pages auth (desktop uniquement) : avantages + badges. */
+export function AuthAside() {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold">{t("authAside.title")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("authAside.subtitle")}</p>
+      </div>
+      <ul className="space-y-4">
+        {ASIDE_BENEFITS.map((key, i) => {
+          const Icon = ASIDE_ICONS[i] ?? Award;
+          return (
+            <li key={key} className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{t(`${key}.title`)}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{t(`${key}.desc`)}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        {(["FIRST_TEST", "STREAK_5", "PERFECT_SCORE"] as const).map((b) => (
+          <Badge key={b}>{t(`badgeNames.${b}`)}</Badge>
+        ))}
+      </div>
     </div>
   );
 }

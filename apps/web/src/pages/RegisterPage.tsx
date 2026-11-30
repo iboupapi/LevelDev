@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { emailSchema, passwordSchema } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
 import { Alert, Button, Field, Input, PasswordInput } from "../components/ui.js";
-import { AuthShell } from "../components/AppShell.js";
+import { AuthAside, AuthShell } from "../components/AppShell.js";
 import { authErrorKey } from "./LoginPage.js";
 
 const registerSchema = z.object({
@@ -44,7 +44,7 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthShell>
+    <AuthShell aside={<AuthAside />}>
       <h1 className="text-center text-2xl font-bold">{t("auth.register")}</h1>
       <form
         onSubmit={(e) => {

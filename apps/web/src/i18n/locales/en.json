@@ -225,7 +225,9 @@
     "expired": "Time is up.",
     "grading": "Grading in progress…",
     "answered": "answered",
-    "deadline": "Deadline: {{time}}"
+    "deadline": "Deadline: {{time}}",
+    "reviewLater": "Review later",
+    "saved": "Saved"
   },
   "result": {
     "title": "Result",
@@ -254,7 +256,8 @@
     "retest": "Retake on my weak points",
     "retestCreating": "Creating targeted test…",
     "xpEarned": "+{{xp}} XP",
-    "badgeUnlocked": "Badge unlocked"
+    "badgeUnlocked": "Badge unlocked",
+    "levelUp": "Level {{level}} reached!"
   },
   "gamif": {
     "title": "Gamification",
@@ -404,5 +407,9 @@
     "next": "Continue",
     "generate": "Generate test",
     "recap": "{{count}} questions · {{duration}} min · level {{level}}"
+  },
+  "authAside": {
+    "title": "Prepare for your next technical interview",
+    "subtitle": "AI-generated tests, detailed feedback and progress tracking."
   }
 }

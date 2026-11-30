@@ -225,7 +225,9 @@
     "expired": "Le temps est écoulé.",
     "grading": "Correction en cours…",
     "answered": "répondues",
-    "deadline": "Heure limite : {{time}}"
+    "deadline": "Heure limite : {{time}}",
+    "reviewLater": "À revoir",
+    "saved": "Sauvegardé"
   },
   "result": {
     "title": "Résultat",
@@ -254,7 +256,8 @@
     "retest": "Refaire sur mes points faibles",
     "retestCreating": "Création du test ciblé…",
     "xpEarned": "+{{xp}} XP",
-    "badgeUnlocked": "Badge débloqué"
+    "badgeUnlocked": "Badge débloqué",
+    "levelUp": "Niveau {{level}} atteint !"
   },
   "gamif": {
     "title": "Gamification",
@@ -404,5 +407,9 @@
     "next": "Continuer",
     "generate": "Générer le test",
     "recap": "{{count}} questions · {{duration}} min · niveau {{level}}"
+  },
+  "authAside": {
+    "title": "Prépare ton prochain entretien technique",
+    "subtitle": "Des tests générés par IA, une correction détaillée et un suivi de progression."
   }
 }

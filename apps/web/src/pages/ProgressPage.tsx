@@ -1,29 +1,39 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { Flame } from "lucide-react";
 import type { ProgressDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
-import { Alert, BackLink, Badge, Card, ProgressBar, StatusPill } from "../components/ui.js";
+import {
+  Alert,
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ProgressBar,
+  StatusPill,
+  technoStyle,
+} from "../components/ui.js";
 import { AppShell } from "../components/AppShell.js";
+import type { StatusTone } from "../components/ui.js";
 
 /** Seuils XP du niveau (miroir de LEVEL_THRESHOLDS côté API). */
 const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500] as const;
 
-function FlameIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-    </svg>
-  );
+function scoreTone(score: number): StatusTone {
+  if (score >= 70) return "success";
+  if (score >= 40) return "warning";
+  return "danger";
 }
 
-function TechnoChart({ points }: { points: { date: string; score: number }[] }) {
+function TechnoChart({
+  points,
+  color,
+}: {
+  points: { date: string; score: number }[];
+  color?: string | undefined;
+}) {
   if (points.length === 0) return null;
   const W = 600;
   const H = 120;
@@ -40,9 +50,8 @@ function TechnoChart({ points }: { points: { date: string; score: number }[] }) 
       <polyline
         points={coords}
         fill="none"
-        stroke="currentColor"
         strokeWidth="2"
-        className="text-primary"
+        stroke={color ?? "hsl(var(--primary))"}
       />
     </svg>
   );
@@ -124,7 +133,7 @@ export function ProgressPage() {
           <div className="flex gap-6 text-sm">
             <div>
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <FlameIcon className="h-3.5 w-3.5 text-warning" />
+                <Flame className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
                 {t("gamif.streak")}
               </div>
               <div className="text-lg font-bold">{g.streak}</div>
@@ -159,7 +168,12 @@ export function ProgressPage() {
                 key={tp.technoSlug}
                 className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2"
               >
-                <span className="w-36 truncate text-sm font-medium">{tp.technoSlug}</span>
+                <span
+                  className="w-36 truncate rounded-full border px-2 py-0.5 text-center text-xs font-medium"
+                  style={technoStyle(tp.technoSlug)}
+                >
+                  {tp.technoSlug}
+                </span>
                 <span className="w-20 text-right text-sm font-semibold">{tp.xp} XP</span>
                 <StatusPill tone="primary">
                   {t("gamif.level")} {tp.level}
@@ -174,7 +188,15 @@ export function ProgressPage() {
       <Card className="mt-6">
         <h2 className="font-semibold">{t("gamif.scoreHistory")}</h2>
         {data.attempts.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">{t("gamif.noData")}</p>
+          <EmptyState
+            className="mt-4"
+            title={t("gamif.noData")}
+            action={
+              <Link to="/tests/new">
+                <Button>{t("nav.newTest")}</Button>
+              </Link>
+            }
+          />
         ) : (
           <>
             <div className="mt-4">
@@ -185,7 +207,7 @@ export function ProgressPage() {
               {[...techSeries.entries()].map(([slug, points]) => (
                 <div key={slug}>
                   <div className="mb-1 text-xs font-medium text-muted-foreground">{slug}</div>
-                  <TechnoChart points={points} />
+                  <TechnoChart points={points} color={technoStyle(slug).color} />
                 </div>
               ))}
             </div>
@@ -207,7 +229,13 @@ export function ProgressPage() {
                       {new Date(a.createdAt).toLocaleDateString()}
                     </span>
                     <StatusPill
-                      tone={a.scorePercent !== null && a.scorePercent >= 70 ? "success" : "muted"}
+                      tone={
+                        a.scorePercent === null
+                          ? "muted"
+                          : scoreTone(a.scorePercent) === "danger"
+                            ? "muted"
+                            : scoreTone(a.scorePercent)
+                      }
                     >
                       {a.scorePercent ?? "—"} %
                     </StatusPill>

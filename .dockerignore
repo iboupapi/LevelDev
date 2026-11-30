@@ -1,0 +1,25 @@
+# Dépendances et artefacts de build (réinstallés dans l'image)
+**/node_modules
+**/dist
+**/build
+**/coverage
+.vite
+
+# Secrets et env locaux — jamais dans l'image
+.env
+.env.*
+!.env.example
+
+# Divers
+.git
+.gitignore
+.DS_Store
+*.log
+.husky
+.devin
+.github
+
+# Sorties d'outils / tests
+playwright-report
+test-results
+apps/api/eval-output

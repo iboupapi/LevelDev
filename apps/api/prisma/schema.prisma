@@ -94,6 +94,14 @@ enum ReportReason {
   @@map("report_reason")
 }
 
+enum FeedbackCategory {
+  BUG
+  IDEA
+  GENERAL
+
+  @@map("feedback_category")
+}
+
 enum TechnologyCategory {
   language
   framework
@@ -124,6 +132,7 @@ model User {
   xpEvents          XpEvent[]
   technoXp          TechnoXp[]
   badges            UserBadge[]
+  feedbacks         Feedback[]
 
   @@map("users")
 }
@@ -228,6 +237,19 @@ model QuestionReport {
   @@unique([questionId, userId])
   @@index([testId])
   @@map("question_reports")
+}
+
+model Feedback {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  category  FeedbackCategory
+  message   String           @db.Text
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("feedbacks")
 }
 
 model XpEvent {

@@ -411,5 +411,20 @@
   "authAside": {
     "title": "Prépare ton prochain entretien technique",
     "subtitle": "Des tests générés par IA, une correction détaillée et un suivi de progression."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "desc": "Un bug, une idée, une remarque ? Dis-nous tout.",
+    "category": "Catégorie",
+    "categories": {
+      "BUG": "Bug",
+      "IDEA": "Idée",
+      "GENERAL": "Avis général"
+    },
+    "message": "Ton message",
+    "send": "Envoyer",
+    "sent": "Merci pour ton avis !",
+    "again": "Envoyer un autre avis",
+    "sendError": "Envoi impossible, réessaie."
   }
 }

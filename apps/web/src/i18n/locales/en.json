@@ -411,5 +411,20 @@
   "authAside": {
     "title": "Prepare for your next technical interview",
     "subtitle": "AI-generated tests, detailed feedback and progress tracking."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "desc": "A bug, an idea, a remark? Tell us everything.",
+    "category": "Category",
+    "categories": {
+      "BUG": "Bug",
+      "IDEA": "Idea",
+      "GENERAL": "General feedback"
+    },
+    "message": "Your message",
+    "send": "Send",
+    "sent": "Thanks for your feedback!",
+    "again": "Send another",
+    "sendError": "Could not send, try again."
   }
 }

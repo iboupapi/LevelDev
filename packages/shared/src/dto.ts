@@ -22,6 +22,13 @@ export const createReportSchema = z.object({
 });
 export type CreateReportInput = z.infer<typeof createReportSchema>;
 
+export const feedbackCategorySchema = z.enum(["BUG", "IDEA", "GENERAL"]);
+export const createFeedbackSchema = z.object({
+  category: feedbackCategorySchema,
+  message: z.string().trim().min(10).max(2000),
+});
+export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>;
+
 export interface TestTechnologyDto {
   slug: string;
   label: string;

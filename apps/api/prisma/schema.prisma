@@ -97,9 +97,19 @@ enum ReportReason {
 enum FeedbackCategory {
   BUG
   IDEA
+  CONTENT
+  OTHER
   GENERAL
 
   @@map("feedback_category")
+}
+
+enum FeedbackStatus {
+  NEW
+  READ
+  DONE
+
+  @@map("feedback_status")
 }
 
 enum TechnologyCategory {
@@ -244,14 +254,19 @@ model QuestionReport {
 
 model Feedback {
   id        String           @id @default(uuid()) @db.Uuid
-  userId    String           @map("user_id") @db.Uuid
+  userId    String?          @map("user_id") @db.Uuid
   category  FeedbackCategory
+  rating    Int?
   message   String           @db.Text
+  route     String?
+  userAgent String?          @map("user_agent")
+  status    FeedbackStatus   @default(NEW)
   createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
+  @@index([status])
   @@map("feedbacks")
 }
 

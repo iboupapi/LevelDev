@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, ChevronDown, RotateCcw, TrendingUp } from "lucide-react";
+import { Award, ChevronDown, RotateCcw, ThumbsDown, ThumbsUp, TrendingUp } from "lucide-react";
 import type { AttemptResultDto, AttemptResultQuestionDto, ProgressDto } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
 import { useAuth } from "../lib/auth.js";
@@ -524,6 +524,8 @@ export function ResultPage() {
         ))}
       </div>
 
+      <UsefulFeedback attemptId={attemptId} testTitle={result.test.title} />
+
       <div className="mt-8">
         <Button
           variant="secondary"
@@ -535,5 +537,93 @@ export function ResultPage() {
         </Button>
       </div>
     </main>
+  );
+}
+
+/** « Ce test était-il utile ? » — stocké comme feedback (catégorie OTHER). */
+function UsefulFeedback({ attemptId, testTitle }: { attemptId: string; testTitle: string }) {
+  const { t } = useTranslation();
+  const [vote, setVote] = useState<"up" | "down" | null>(null);
+  const [comment, setComment] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const send = async () => {
+    if (vote === null) return;
+    setBusy(true);
+    const label = vote === "up" ? t("result.usefulYes") : t("result.usefulNo");
+    const message = comment.trim()
+      ? `${label} — ${testTitle} : ${comment.trim()}`
+      : `${label} — ${testTitle}`;
+    try {
+      await apiFetch("/feedback", {
+        method: "POST",
+        body: {
+          category: "OTHER",
+          rating: vote === "up" ? 5 : 1,
+          message: message.slice(0, 1000),
+          route: `/attempts/${attemptId}/result`,
+        },
+      });
+      setSent(true);
+    } catch {
+      setVote(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="mt-8">
+      <p className="text-sm font-medium">{t("result.useful")}</p>
+      {sent ? (
+        <p className="mt-2 text-sm text-success">{t("result.usefulThanks")}</p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <div className="flex gap-2">
+            <Button
+              variant={vote === "up" ? "primary" : "secondary"}
+              disabled={busy}
+              onClick={() => {
+                setVote("up");
+              }}
+              aria-label={t("result.usefulYes")}
+              aria-pressed={vote === "up"}
+            >
+              <ThumbsUp className="mr-1 h-4 w-4" aria-hidden="true" />
+              {t("result.usefulYes")}
+            </Button>
+            <Button
+              variant={vote === "down" ? "primary" : "secondary"}
+              disabled={busy}
+              onClick={() => {
+                setVote("down");
+              }}
+              aria-label={t("result.usefulNo")}
+              aria-pressed={vote === "down"}
+            >
+              <ThumbsDown className="mr-1 h-4 w-4" aria-hidden="true" />
+              {t("result.usefulNo")}
+            </Button>
+          </div>
+          {vote !== null ? (
+            <div className="space-y-2">
+              <input
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                placeholder={t("result.usefulComment")}
+                maxLength={900}
+                value={comment}
+                onChange={(e) => {
+                  setComment(e.target.value);
+                }}
+              />
+              <Button onClick={() => void send()} disabled={busy}>
+                {busy ? t("common.loading") : t("feedback.send")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      )}
+    </Card>
   );
 }

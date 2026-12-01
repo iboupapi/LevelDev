@@ -162,7 +162,8 @@
     "recruit": "Recruiting",
     "progress": "Progress",
     "profile": "Profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "feedback": "Feedback"
   },
   "levels": {
     "BEGINNER": "Beginner",
@@ -272,7 +273,12 @@
       "trial_cap": "XP blocked: rank trial required",
       "daily_cap": "daily cap reached",
       "focus_penalty": "focus losses"
-    }
+    },
+    "useful": "Was this test useful?",
+    "usefulThanks": "Thanks for your feedback!",
+    "usefulYes": "Yes",
+    "usefulNo": "No",
+    "usefulComment": "Comment (optional)"
   },
   "rank": {
     "1": "Novice",
@@ -384,7 +390,8 @@
     "recruiterTitle": "Recruiter space",
     "recruiterBody": "The recruiter publishing a test is responsible for the candidate data they collect: they must inform candidates and share the link only with concerned people.",
     "liabilityTitle": "Liability",
-    "liabilityBody": "LevelDev cannot be held responsible for hiring decisions based on displayed scores, nor for AI-generated content."
+    "liabilityBody": "LevelDev cannot be held responsible for hiring decisions based on displayed scores, nor for AI-generated content.",
+    "privacyFeedback": "Feedback messages are kept for 12 months, then automatically deleted."
   },
   "account": {
     "deleteTitle": "Delete my account",
@@ -477,18 +484,23 @@
   },
   "feedback": {
     "title": "Feedback",
-    "desc": "A bug, an idea, a remark? Tell us everything.",
-    "category": "Category",
+    "desc": "An idea, a bug, a content issue? Tell us.",
+    "category": "Type",
     "categories": {
       "BUG": "Bug",
       "IDEA": "Idea",
-      "GENERAL": "General feedback"
+      "CONTENT": "Content",
+      "OTHER": "Other",
+      "GENERAL": "General"
     },
-    "message": "Your message",
+    "message": "Message",
     "send": "Send",
     "sent": "Thanks for your feedback!",
-    "again": "Send another",
-    "sendError": "Could not send, try again."
+    "again": "Send another message",
+    "sendError": "Could not send, try again.",
+    "rating": "Rating (optional)",
+    "ratingHint": "1 to 5",
+    "messageHint": "10 to 1000 characters"
   },
   "trial": {
     "badge": "Trial required",
@@ -497,5 +509,30 @@
     "cta": "Take the trial",
     "cooldown": "Trial already attempted — retry on {{date}}.",
     "passed": "Trial passed"
+  },
+  "adminFeedback": {
+    "title": "Feedback",
+    "desc": "Messages sent by users.",
+    "type": "Type",
+    "status": "Status",
+    "all": "All",
+    "date": "Date",
+    "user": "User",
+    "rating": "Rating",
+    "route": "Page",
+    "empty": "No feedback yet.",
+    "statuses": {
+      "NEW": "New",
+      "READ": "Read",
+      "DONE": "Done"
+    },
+    "categories": {
+      "BUG": "Bug",
+      "IDEA": "Idea",
+      "CONTENT": "Content",
+      "OTHER": "Other",
+      "GENERAL": "General"
+    },
+    "forbidden": "Admins only."
   }
 }

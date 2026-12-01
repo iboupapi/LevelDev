@@ -3,101 +3,21 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth.js";
 import { apiFetch, ApiError } from "../lib/api.js";
-import {
-  Alert,
-  Button,
-  Card,
-  Field,
-  Input,
-  PasswordInput,
-  Select,
-  StatusPill,
-} from "../components/ui.js";
+import { Alert, Button, Card, Field, Input, PasswordInput, StatusPill } from "../components/ui.js";
 import { AppShell } from "../components/AppShell.js";
+import { FeedbackForm } from "../components/FeedbackForm.js";
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="text-base font-semibold">{children}</h2>;
 }
 
-const FEEDBACK_CATEGORIES = ["BUG", "IDEA", "GENERAL"] as const;
-
 function FeedbackCard() {
   const { t } = useTranslation();
-  const [category, setCategory] = useState<(typeof FEEDBACK_CATEGORIES)[number]>("GENERAL");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await apiFetch("/feedback", {
-        method: "POST",
-        body: { category, message: message.trim() },
-      });
-      setDone(true);
-      setMessage("");
-    } catch {
-      setError(t("feedback.sendError"));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <Card>
       <SectionTitle>{t("feedback.title")}</SectionTitle>
       <p className="mt-1 text-sm text-muted-foreground">{t("feedback.desc")}</p>
-      {done ? (
-        <Alert kind="success">
-          {t("feedback.sent")}{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => {
-              setDone(false);
-            }}
-          >
-            {t("feedback.again")}
-          </button>
-        </Alert>
-      ) : (
-        <form onSubmit={(e) => void onSubmit(e)} className="mt-4 space-y-3">
-          <Field label={t("feedback.category")}>
-            <Select
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value as (typeof FEEDBACK_CATEGORIES)[number]);
-              }}
-            >
-              {FEEDBACK_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {t(`feedback.categories.${c}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t("feedback.message")}>
-            <textarea
-              className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              value={message}
-              minLength={10}
-              maxLength={2000}
-              required
-              onChange={(e) => {
-                setMessage(e.target.value);
-              }}
-            />
-          </Field>
-          {error ? <Alert kind="error">{error}</Alert> : null}
-          <Button type="submit" disabled={busy || message.trim().length < 10}>
-            {busy ? t("common.loading") : t("feedback.send")}
-          </Button>
-        </form>
-      )}
+      <FeedbackForm />
     </Card>
   );
 }

@@ -7,6 +7,7 @@ import {
   Dices,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   PlusCircle,
   Settings,
   TrendingUp,
@@ -175,6 +176,7 @@ const NAV_ICONS = {
   progress: TrendingUp,
   profile: User,
   settings: Settings,
+  feedback: MessageSquare,
 } as const;
 
 /** Shell authentifié : bottom nav mobile + sidebar desktop. */
@@ -193,6 +195,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         ]
       : []),
     { to: "/settings", label: t("nav.settings"), icon: NAV_ICONS.settings },
+    { to: "/feedback", label: t("nav.feedback"), icon: NAV_ICONS.feedback },
+    ...(user?.role === "ADMIN"
+      ? [{ to: "/admin/feedback", label: t("adminFeedback.title"), icon: NAV_ICONS.feedback }]
+      : []),
   ];
 
   return (

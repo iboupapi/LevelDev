@@ -357,6 +357,9 @@ export function LandingPage() {
               <Link to="/legal/terms" className="transition hover:text-foreground">
                 {t("legal.termsTitle")}
               </Link>
+              <Link to="/feedback" className="transition hover:text-foreground">
+                {t("nav.feedback")}
+              </Link>
               <Link to="/legal/privacy" className="transition hover:text-foreground">
                 {t("landing.footerContact")}
               </Link>

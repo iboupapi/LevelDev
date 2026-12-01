@@ -162,7 +162,8 @@
     "recruit": "Recrutement",
     "progress": "Progression",
     "profile": "Profil",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "feedback": "Feedback"
   },
   "levels": {
     "BEGINNER": "Débutant",
@@ -272,7 +273,12 @@
       "trial_cap": "XP bloqué : épreuve de rang requise",
       "daily_cap": "plafond journalier atteint",
       "focus_penalty": "pertes de concentration"
-    }
+    },
+    "useful": "Ce test était-il utile ?",
+    "usefulThanks": "Merci pour ton avis !",
+    "usefulYes": "Oui",
+    "usefulNo": "Non",
+    "usefulComment": "Commentaire (optionnel)"
   },
   "rank": {
     "1": "Novice",
@@ -384,7 +390,8 @@
     "recruiterTitle": "Espace recruteur",
     "recruiterBody": "Le recruteur qui publie un test est responsable des données candidates qu'il collecte : il doit informer les candidats et ne partager le lien qu'avec des personnes concernées.",
     "liabilityTitle": "Responsabilité",
-    "liabilityBody": "LevelDev ne saurait être tenu responsable des décisions de recrutement prises sur la base des scores affichés, ni des contenus générés par l'IA."
+    "liabilityBody": "LevelDev ne saurait être tenu responsable des décisions de recrutement prises sur la base des scores affichés, ni des contenus générés par l'IA.",
+    "privacyFeedback": "Les messages de feedback sont conservés 12 mois puis supprimés automatiquement."
   },
   "account": {
     "deleteTitle": "Supprimer mon compte",
@@ -477,18 +484,23 @@
   },
   "feedback": {
     "title": "Feedback",
-    "desc": "Un bug, une idée, une remarque ? Dis-nous tout.",
-    "category": "Catégorie",
+    "desc": "Une idée, un bug, un souci de contenu ? Dis-nous.",
+    "category": "Type",
     "categories": {
       "BUG": "Bug",
       "IDEA": "Idée",
-      "GENERAL": "Avis général"
+      "CONTENT": "Contenu",
+      "OTHER": "Autre",
+      "GENERAL": "Général"
     },
-    "message": "Ton message",
+    "message": "Message",
     "send": "Envoyer",
-    "sent": "Merci pour ton avis !",
-    "again": "Envoyer un autre avis",
-    "sendError": "Envoi impossible, réessaie."
+    "sent": "Merci pour ton feedback !",
+    "again": "Envoyer un autre message",
+    "sendError": "Envoi impossible, réessaie.",
+    "rating": "Note (optionnel)",
+    "ratingHint": "de 1 à 5",
+    "messageHint": "10 à 1000 caractères"
   },
   "trial": {
     "badge": "Épreuve requise",
@@ -497,5 +509,30 @@
     "cta": "Passer l'épreuve",
     "cooldown": "Épreuve déjà tentée — réessaie le {{date}}.",
     "passed": "Épreuve réussie"
+  },
+  "adminFeedback": {
+    "title": "Feedbacks",
+    "desc": "Messages envoyés par les utilisateurs.",
+    "type": "Type",
+    "status": "Statut",
+    "all": "Tous",
+    "date": "Date",
+    "user": "Utilisateur",
+    "rating": "Note",
+    "route": "Page",
+    "empty": "Aucun feedback.",
+    "statuses": {
+      "NEW": "Nouveau",
+      "READ": "Lu",
+      "DONE": "Traité"
+    },
+    "categories": {
+      "BUG": "Bug",
+      "IDEA": "Idée",
+      "CONTENT": "Contenu",
+      "OTHER": "Autre",
+      "GENERAL": "Général"
+    },
+    "forbidden": "Réservé aux administrateurs."
   }
 }

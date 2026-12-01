@@ -65,6 +65,12 @@ const ProfilePage = lazy(() =>
 const PublicProfilePage = lazy(() =>
   import("./pages/ProfilePage.js").then((m) => ({ default: m.PublicProfilePage })),
 );
+const FeedbackPage = lazy(() =>
+  import("./pages/FeedbackPage.js").then((m) => ({ default: m.FeedbackPage })),
+);
+const AdminFeedbackPage = lazy(() =>
+  import("./pages/AdminFeedbackPage.js").then((m) => ({ default: m.AdminFeedbackPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -158,6 +164,15 @@ export function App() {
                 }
               />
               <Route path="/profile/:id" element={<PublicProfilePage />} />
+              <Route path="/feedback" element={<FeedbackPage />} />
+              <Route
+                path="/admin/feedback"
+                element={
+                  <RequireAuth>
+                    <AdminFeedbackPage />
+                  </RequireAuth>
+                }
+              />
               <Route
                 path="/company/tests/:id/review"
                 element={

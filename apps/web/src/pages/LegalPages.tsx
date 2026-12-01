@@ -30,6 +30,7 @@ export function PrivacyPage() {
       <p>{t("legal.useBody")}</p>
       <h2 className="pt-2 font-semibold text-foreground">{t("legal.retentionTitle")}</h2>
       <p>{t("legal.retentionBody")}</p>
+      <p>{t("legal.privacyFeedback")}</p>
       <h2 className="pt-2 font-semibold text-foreground">{t("legal.rightsTitle")}</h2>
       <p>{t("legal.rightsBody")}</p>
       <h2 className="pt-2 font-semibold text-foreground">{t("legal.contactTitle")}</h2>

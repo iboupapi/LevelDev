@@ -23,12 +23,34 @@ export const createReportSchema = z.object({
 });
 export type CreateReportInput = z.infer<typeof createReportSchema>;
 
-export const feedbackCategorySchema = z.enum(["BUG", "IDEA", "GENERAL"]);
+export const feedbackCategorySchema = z.enum(["BUG", "IDEA", "CONTENT", "OTHER", "GENERAL"]);
 export const createFeedbackSchema = z.object({
   category: feedbackCategorySchema,
-  message: z.string().trim().min(10).max(2000),
+  rating: z.number().int().min(1).max(5).optional(),
+  message: z.string().trim().min(10).max(1000),
+  route: z.string().max(500).optional(),
+  /** Honeypot anti-spam : doit rester vide. */
+  website: z.string().max(200).optional(),
 });
 export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>;
+
+export const feedbackStatusSchema = z.enum(["NEW", "READ", "DONE"]);
+export const updateFeedbackStatusSchema = z.object({
+  status: feedbackStatusSchema,
+});
+export type UpdateFeedbackStatusInput = z.infer<typeof updateFeedbackStatusSchema>;
+
+export interface FeedbackItemDto {
+  id: string;
+  userId: string | null;
+  category: string;
+  rating: number | null;
+  message: string;
+  route: string | null;
+  userAgent: string | null;
+  status: string;
+  createdAt: string;
+}
 
 export interface TestTechnologyDto {
   slug: string;

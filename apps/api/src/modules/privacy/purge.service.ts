@@ -15,3 +15,14 @@ export async function purgeExpiredAnonAttempts(): Promise<number> {
   logger.info({ count, cutoff: cutoff.toISOString(), retentionDays: days }, "anon_attempts_purged");
   return count;
 }
+
+/** Durée de conservation des feedbacks (politique de confidentialité : 12 mois). */
+export const FEEDBACK_RETENTION_DAYS = 365;
+
+/** Purge des feedbacks plus vieux que FEEDBACK_RETENTION_DAYS jours. */
+export async function purgeExpiredFeedback(): Promise<number> {
+  const cutoff = new Date(Date.now() - FEEDBACK_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  const { count } = await prisma.feedback.deleteMany({ where: { createdAt: { lt: cutoff } } });
+  logger.info({ count, cutoff: cutoff.toISOString() }, "feedback_purged");
+  return count;
+}

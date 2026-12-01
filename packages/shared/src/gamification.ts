@@ -2,7 +2,7 @@
 // et règles d'attribution d'XP. Partagée entre l'API et le web.
 
 /** Seuils de rang (XP cumulés). Le rang 10 est volontairement très exigeant. */
-export const RANK_THRESHOLDS = [0, 150, 500, 1200, 2500, 4500, 8000, 13000, 20000, 30000] as const;
+export const RANK_THRESHOLDS = [0, 100, 350, 900, 2500, 4500, 8000, 13000, 20000, 30000] as const;
 
 export const RANK_COUNT = RANK_THRESHOLDS.length;
 
@@ -11,7 +11,7 @@ export const XP_RULES = {
   BASE_XP: 10,
   MAX_QUESTIONS: 20,
   /** Sous ce score (ratio 0-1), la qualité vaut 0. Sinon (score - MIN) / (1 - MIN). */
-  QUALITY_MIN_SCORE: 0.5,
+  QUALITY_MIN_SCORE: 0.3,
   /** Rendement décroissant : même techno principale + même niveau, même jour. */
   DIMINISHING_FACTORS: [1, 0.5, 0.25, 0] as const,
   /** Plafond d'XP gagnés par jour (tous tests confondus). */
@@ -45,7 +45,7 @@ export function levelRank(level: string): number {
   return LEVEL_ORDER.indexOf(level as (typeof LEVEL_ORDER)[number]) + 1;
 }
 
-/** Qualité d'une tentative : 0 si score < 50 %, sinon (score - 0,5) / 0,5 bornée à [0,1]. */
+/** Qualité d'une tentative : 0 si score < 30 %, sinon (score - 0,3) / 0,7 bornée à [0,1]. */
 export function qualityForScore(scoreRatio: number): number {
   if (scoreRatio < XP_RULES.QUALITY_MIN_SCORE) return 0;
   return Math.min(1, (scoreRatio - XP_RULES.QUALITY_MIN_SCORE) / (1 - XP_RULES.QUALITY_MIN_SCORE));

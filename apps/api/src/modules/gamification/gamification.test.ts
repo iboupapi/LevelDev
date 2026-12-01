@@ -89,8 +89,12 @@ afterAll(async () => {
 describe("levelForXp / mainTechnoSlug", () => {
   it("calcule le rang par seuils", () => {
     expect(levelForXp(0)).toBe(1);
-    expect(levelForXp(149)).toBe(1);
-    expect(levelForXp(150)).toBe(2);
+    expect(levelForXp(99)).toBe(1);
+    expect(levelForXp(100)).toBe(2);
+    expect(levelForXp(349)).toBe(2);
+    expect(levelForXp(350)).toBe(3);
+    expect(levelForXp(899)).toBe(3);
+    expect(levelForXp(900)).toBe(4);
     expect(levelForXp(29999)).toBe(9);
     expect(levelForXp(30000)).toBe(10);
   });
@@ -109,21 +113,42 @@ describe("levelForXp / mainTechnoSlug", () => {
 describe("awardAttemptXp — formule", () => {
   it("calcule l'XP : 10 × min(q,20) × qualité × multiplicateur", async () => {
     const user = await makeUser();
-    // 5 questions, score 80 % → qualité 0,6 ; niveau JUNIOR → ×0,6.
+    // 2 questions notées, score 80 % → qualité (0,8-0,3)/0,7 ≈ 0,714 ;
+    // niveau JUNIOR → ×0,6. base = 10×2×0,714×0,6 ≈ 8,57 → 9.
     const attempt = await makeAttempt(user.id, { scorePercent: 80 });
     const res = await awardAttemptXp(attempt.id, [
       { ratio: 1, technoSlug: "javascript" },
       { ratio: 0.6, technoSlug: "javascript" },
     ]);
-    // graded.length = 2 → base = 10×2×0,6×0,6 = 7,2 → 7.
-    expect(res.xpDetail?.baseXp).toBe(7);
-    expect(res.xpEarned).toBe(7);
+    expect(res.xpDetail?.baseXp).toBe(9);
+    expect(res.xpEarned).toBe(9);
     expect(res.newBadges.length).toBeGreaterThan(0);
   });
 
-  it("aucun XP sous 50 % de score", async () => {
+  it("exemple : 5 questions à 60 %, JUNIOR → 13 XP", async () => {
     const user = await makeUser();
-    const attempt = await makeAttempt(user.id, { scorePercent: 40 });
+    // qualité (0,6-0,3)/0,7 ≈ 0,429 ; base = 10×5×0,429×0,6 ≈ 12,86 → 13.
+    const attempt = await makeAttempt(user.id, { scorePercent: 60 });
+    const res = await awardAttemptXp(
+      attempt.id,
+      Array.from({ length: 5 }, () => ({ ratio: 0.6, technoSlug: "javascript" })),
+    );
+    expect(res.xpDetail?.quality).toBeCloseTo(3 / 7, 5);
+    expect(res.xpEarned).toBe(13);
+  });
+
+  it("aucun XP sous 30 % de score", async () => {
+    const user = await makeUser();
+    const attempt = await makeAttempt(user.id, { scorePercent: 20 });
+    const res = await awardAttemptXp(attempt.id, [{ ratio: 1, technoSlug: "javascript" }]);
+    expect(res.xpEarned).toBe(0);
+    expect(res.xpDetail?.quality).toBe(0);
+    expect(res.xpDetail?.reasons).toContain("below_min_score");
+  });
+
+  it("score pile à 30 % : qualité nulle, aucun XP", async () => {
+    const user = await makeUser();
+    const attempt = await makeAttempt(user.id, { scorePercent: 30 });
     const res = await awardAttemptXp(attempt.id, [{ ratio: 1, technoSlug: "javascript" }]);
     expect(res.xpEarned).toBe(0);
     expect(res.xpDetail?.reasons).toContain("below_min_score");
@@ -150,7 +175,12 @@ describe("awardAttemptXp — rendements décroissants", () => {
     const graded = [{ ratio: 1, technoSlug: "javascript" }];
     const gains: number[] = [];
     for (let i = 0; i < 4; i++) {
-      const a = await makeAttempt(user.id, { scorePercent: 100 });
+      // createdAt décalé : le rendement ne compte que les tentatives
+      // strictement antérieures du même jour.
+      const a = await makeAttempt(user.id, {
+        scorePercent: 100,
+        createdAt: new Date(Date.now() + i * 1000),
+      });
       const res = await awardAttemptXp(a.id, graded);
       gains.push(res.xpEarned);
     }
@@ -212,7 +242,7 @@ describe("awardAttemptXp — plafonds", () => {
 describe("awardAttemptXp — rang minimum", () => {
   it("réduit à 25 % si le test est sous le niveau minimal du rang", async () => {
     const user = await makeUser();
-    // Rang 4 (seuil 1200) exige JUNIOR ; un test BEGINNER donne ×0,25.
+    // Rang 4 (seuil 900) exige JUNIOR ; un test BEGINNER donne ×0,25.
     await grantXp(user.id, RANK_THRESHOLDS[3]);
     const low = await makeAttempt(user.id, { level: "BEGINNER", scorePercent: 100 });
     const resLow = await awardAttemptXp(low.id, [{ ratio: 1, technoSlug: "javascript" }]);

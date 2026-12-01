@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Award, ChevronDown, RotateCcw, ThumbsDown, ThumbsUp, TrendingUp } from "lucide-react";
 import type { AttemptResultDto, AttemptResultQuestionDto, ProgressDto } from "@leveldev/shared";
+import { XP_RULES } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
 import { useAuth } from "../lib/auth.js";
 import {
@@ -300,7 +301,7 @@ function QuestionReview({ q, index }: { q: AttemptResultQuestionDto; index: numb
 }
 
 export function ResultPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { attemptId = "" } = useParams<{ attemptId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -352,6 +353,9 @@ export function ResultPage() {
         <Alert kind="info">
           {status === "EXPIRED" ? t("attempt.expired") : t("attempt.grading")}
         </Alert>
+        {status !== "EXPIRED" ? (
+          <p className="font-mono text-sm text-muted-foreground">{t("result.xpCalculating")}</p>
+        ) : null}
       </main>
     );
   }
@@ -371,6 +375,49 @@ export function ResultPage() {
           return progress.gamification.level > before ? progress.gamification.level : null;
         })()
       : null;
+
+  // Détail du calcul d'XP : toujours affiché une fois la correction terminée.
+  const xpDetail = result.xpDetail;
+  const showXp = xpDetail !== null || result.xpEarned !== null;
+  const fmtFactor = (f: number): string =>
+    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(f);
+
+  // Bonnes réponses manquantes pour atteindre le score minimum d'XP.
+  const totalPoints = result.questions.reduce((s, q) => s + q.points, 0);
+  const earnedPoints = result.questions.reduce((s, q) => s + (q.scoreRatio ?? 0) * q.points, 0);
+  let missingCorrect = 0;
+  {
+    let remaining = Math.max(0, XP_RULES.QUALITY_MIN_SCORE * totalPoints - earnedPoints);
+    const imperfect = result.questions
+      .filter((q) => (q.scoreRatio ?? 0) < 1)
+      .map((q) => q.points)
+      .sort((a, b) => b - a);
+    for (const p of imperfect) {
+      if (remaining <= 0) break;
+      remaining -= p;
+      missingCorrect += 1;
+    }
+  }
+
+  const xpReasonText = (reason: string): string => {
+    if (reason === "below_min_score" && xpDetail) {
+      return t("result.xpReasonBelowMinScore", {
+        min: Math.round(XP_RULES.QUALITY_MIN_SCORE * 100),
+        count: missingCorrect,
+      });
+    }
+    if (reason === "diminishing_returns" && xpDetail) {
+      return t("result.xpReasons.diminishing_returns", {
+        factor: fmtFactor(xpDetail.diminishingFactor),
+      });
+    }
+    if (reason === "below_min_level" && xpDetail) {
+      return t("result.xpReasons.below_min_level", {
+        factor: fmtFactor(xpDetail.minLevelFactor),
+      });
+    }
+    return t(`result.xpReasons.${reason}`, reason);
+  };
 
   const onRetest = async () => {
     setRetesting(true);
@@ -426,28 +473,41 @@ export function ResultPage() {
       </Card>
 
       {/* 2. XP + badges + level-up */}
-      {result.xpEarned !== null || result.newBadges.length > 0 || levelUp !== null ? (
+      {showXp || result.newBadges.length > 0 || levelUp !== null ? (
         <Card className="animate-xp-pop mt-4 border-primary/25 bg-primary/5">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            {result.xpEarned !== null ? (
-              <div>
+            {showXp ? (
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5 font-mono text-3xl font-bold text-primary">
                   <TrendingUp className="h-6 w-6" aria-hidden="true" />+{xpDisplay} XP
                 </div>
-                <div className="text-xs text-muted-foreground">{t("gamif.totalXp")}</div>
-                {result.xpDetail ? (
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {t("result.xpDetail", {
-                      score: Math.round(result.scorePercent ?? 0),
-                      level: t(`levels.${result.test.level}`),
-                      xp: result.xpDetail.xpEarned,
-                    })}
-                  </div>
-                ) : null}
-                {result.xpDetail && result.xpDetail.reasons.length > 0 ? (
+                {xpDetail ? (
+                  <>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {t("result.xpDetail", {
+                        score: Math.round(score),
+                        level: t(`levels.${result.test.level}`),
+                        mult: fmtFactor(xpDetail.levelMultiplier),
+                        diminishing: fmtFactor(xpDetail.diminishingFactor),
+                        xp: xpDetail.xpEarned,
+                      })}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {progress
+                        ? t("result.xpDailyCap", {
+                            xp: progress.gamification.dailyXp,
+                            cap: progress.gamification.dailyXpCap,
+                          })
+                        : t("gamif.totalXp")}
+                    </div>
+                  </>
+                ) : (
+                  <div className="mt-1 text-xs text-muted-foreground">{t("gamif.totalXp")}</div>
+                )}
+                {xpDetail && xpDetail.reasons.length > 0 ? (
                   <ul className="mt-1 space-y-0.5 text-xs text-warning">
-                    {result.xpDetail.reasons.map((r) => (
-                      <li key={r}>{t(`result.xpReasons.${r}`, r)}</li>
+                    {xpDetail.reasons.map((r) => (
+                      <li key={r}>{xpReasonText(r)}</li>
                     ))}
                   </ul>
                 ) : null}

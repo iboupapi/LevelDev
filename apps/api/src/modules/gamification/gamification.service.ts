@@ -37,10 +37,14 @@ function dayKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-function startOfToday(): Date {
-  const d = new Date();
+function startOfDay(date: Date): Date {
+  const d = new Date(date);
   d.setUTCHours(0, 0, 0, 0);
   return d;
+}
+
+function startOfToday(): Date {
+  return startOfDay(new Date());
 }
 
 /** Technologie principale d'un test : plus fort poids (égalité → première). */
@@ -191,13 +195,15 @@ interface XpComputation {
 
 /**
  * Calcule l'XP d'une tentative selon la règle complète :
- * qualité (score ≥ 50 %), multiplicateur de niveau, rendement
+ * qualité (score ≥ 30 %), multiplicateur de niveau, rendement
  * décroissant, niveau minimal de rang, plafond journalier et
  * blocage par épreuve de passage.
  */
 async function computeAttemptXp(
   attemptId: string,
   graded: { ratio: number | null; technoSlug: string }[],
+  /** Date de référence pour les règles « du jour » (rejeu historique). */
+  asOf: Date = new Date(),
 ): Promise<XpComputation | null> {
   const attempt = await prisma.attempt.findUnique({
     where: { id: attemptId },
@@ -220,8 +226,15 @@ async function computeAttemptXp(
   const userId = attempt.userId;
   const questionCount = graded.length;
   const reasons: string[] = [];
+  // Bornes du « jour » de la tentative (jour de soumission/correction).
+  const dayStart = startOfDay(asOf);
+  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const attemptTime = attempt.submittedAt ?? attempt.createdAt;
+  // Tentatives antérieures du même jour : on borne à la création de
+  // cette tentative pour reproduire le rendu décroissant réel.
+  const sameDayBefore = attempt.createdAt > dayStart ? attempt.createdAt : dayEnd;
 
-  // 1. Qualité : 0 sous 50 %, sinon (score - 0,5) / 0,5.
+  // 1. Qualité : 0 sous 30 %, sinon (score - 0,3) / 0,7.
   const scoreRatio = (attempt.scorePercent ?? 0) / 100;
   const quality = qualityForScore(scoreRatio);
   if (quality === 0) reasons.push("below_min_score");
@@ -246,7 +259,7 @@ async function computeAttemptXp(
       userId,
       status: "GRADED",
       id: { not: attemptId },
-      createdAt: { gte: startOfToday() },
+      createdAt: { gte: dayStart, lt: sameDayBefore },
     },
     select: { test: { select: { level: true, technologies: true } } },
     take: 50,
@@ -289,7 +302,7 @@ async function computeAttemptXp(
 
   // 7. Plafond journalier de 100 XP.
   const xpToday = await prisma.xpEvent.aggregate({
-    where: { userId, createdAt: { gte: startOfToday() } },
+    where: { userId, createdAt: { gte: dayStart, lt: attemptTime } },
     _sum: { xpEarned: true },
   });
   const remainingToday = Math.max(0, XP_RULES.DAILY_CAP - (xpToday._sum.xpEarned ?? 0));
@@ -369,8 +382,12 @@ async function computeAttemptXp(
 export async function awardAttemptXp(
   attemptId: string,
   graded: { ratio: number | null; technoSlug: string }[],
+  /** Date de référence pour les règles « du jour » et l'horodatage de
+   * l'événement XP (rejeu historique via scripts/recalc-xp). */
+  opts: { asOf?: Date } = {},
 ): Promise<{ xpEarned: number; newBadges: Badge[]; xpDetail: XpDetailDto | null }> {
-  const computation = await computeAttemptXp(attemptId, graded).catch((err: unknown) => {
+  const asOf = opts.asOf ?? new Date();
+  const computation = await computeAttemptXp(attemptId, graded, asOf).catch((err: unknown) => {
     logger.error({ err, attemptId }, "xp_compute_failed");
     return null;
   });
@@ -388,7 +405,7 @@ export async function awardAttemptXp(
   try {
     await prisma.$transaction(async (tx) => {
       await tx.xpEvent.create({
-        data: { userId, attemptId, xpEarned: detail.xpEarned },
+        data: { userId, attemptId, xpEarned: detail.xpEarned, createdAt: asOf },
       });
       for (const [slug, xp] of perTechno) {
         if (xp === 0) continue;

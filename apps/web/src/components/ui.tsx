@@ -120,8 +120,8 @@ export function Alert({
   const styles = {
     error: "border-destructive/40 bg-destructive/10 text-destructive",
     success: "border-success/40 bg-success/10 text-success",
-    warning: "border-warning/50 bg-warning/15 text-warning-foreground dark:text-warning",
-    info: "border-border bg-muted text-foreground",
+    warning: "border-warning/40 bg-warning/15 text-warning",
+    info: "border-info/40 bg-info/10 text-info",
   } as const;
   return <div className={`rounded-md border px-3 py-2 text-sm ${styles[kind]}`}>{children}</div>;
 }
@@ -190,7 +190,7 @@ export function StatusPill({
 }) {
   const styles: Record<StatusTone, string> = {
     success: "bg-success/10 text-success border-success/30",
-    warning: "bg-warning/15 text-warning-foreground border-warning/40 dark:text-warning",
+    warning: "bg-warning/15 text-warning border-warning/40",
     danger: "bg-destructive/10 text-destructive border-destructive/30",
     muted: "bg-muted text-muted-foreground border-border",
     primary: "bg-primary/10 text-primary border-primary/30",
@@ -225,7 +225,7 @@ export function Badge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-3 py-0.5 text-xs font-medium text-warning-foreground dark:text-warning ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-3 py-0.5 text-xs font-medium text-warning ${className}`}
     >
       {children}
     </span>

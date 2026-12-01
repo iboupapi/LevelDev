@@ -15,20 +15,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../lib/auth.js";
 import { Badge, Button, Card } from "./ui.js";
-
-function Brand({ className = "" }: { className?: string }) {
-  return (
-    <Link to="/" className={`inline-flex items-center gap-2 ${className}`}>
-      <span
-        className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground"
-        aria-hidden="true"
-      >
-        L
-      </span>
-      <span className="text-base font-bold tracking-tight">LevelDev</span>
-    </Link>
-  );
-}
+import { Brand } from "./Logo.js";
+import { ThemeToggle } from "./ThemeToggle.js";
 
 function LangToggle() {
   const { i18n, t } = useTranslation();
@@ -79,6 +67,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <Brand />
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LangToggle />
             {user ? (
               <Link to="/dashboard">
@@ -114,7 +103,10 @@ export function AuthShell({ children, aside }: { children: ReactNode; aside?: Re
       <header className="border-b border-border/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <Brand />
-          <LangToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LangToggle />
+          </div>
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 py-10">
@@ -230,8 +222,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {user ? (
             <div className="truncate px-3 pb-1 text-xs text-muted-foreground">{user.name}</div>
           ) : null}
-          <div className="px-1 pb-1">
+          <div className="flex items-center gap-1 px-1 pb-1">
             <LangToggle />
+            <ThemeToggle />
           </div>
           <LogoutButton className="w-full justify-start" />
         </div>
@@ -243,6 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:hidden">
           <Brand />
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LangToggle />
             <LogoutButton className="px-2 py-1 text-xs" />
           </div>

@@ -117,7 +117,8 @@
     "back": "Retour",
     "saved": "Enregistré",
     "language": "Langue",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "theme": "Thème"
   },
   "auth": {
     "login": "Connexion",
@@ -418,7 +419,9 @@
     "preferences": "Préférences",
     "languageDesc": "Langue d'affichage de l'interface.",
     "dangerZone": "Zone dangereuse",
-    "saveError": "Enregistrement impossible. Réessayez."
+    "saveError": "Enregistrement impossible. Réessayez.",
+    "theme": "Apparence",
+    "themeDesc": "Thème de l’interface."
   },
   "profile": {
     "title": "Profil",
@@ -534,5 +537,10 @@
       "GENERAL": "Général"
     },
     "forbidden": "Réservé aux administrateurs."
+  },
+  "theme": {
+    "dark": "Sombre",
+    "light": "Clair",
+    "system": "Système"
   }
 }

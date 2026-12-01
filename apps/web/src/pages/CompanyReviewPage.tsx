@@ -144,7 +144,7 @@ export function CompanyReviewPage() {
                         key={o.id}
                         className={
                           q.correctOptionIds?.includes(o.id)
-                            ? "font-medium text-emerald-600"
+                            ? "font-medium text-success"
                             : "text-muted-foreground"
                         }
                       >

@@ -117,7 +117,8 @@
     "back": "Back",
     "saved": "Saved",
     "language": "Language",
-    "delete": "Delete"
+    "delete": "Delete",
+    "theme": "Theme"
   },
   "auth": {
     "login": "Log in",
@@ -418,7 +419,9 @@
     "preferences": "Preferences",
     "languageDesc": "Interface display language.",
     "dangerZone": "Danger zone",
-    "saveError": "Could not save. Please try again."
+    "saveError": "Could not save. Please try again.",
+    "theme": "Appearance",
+    "themeDesc": "Interface theme."
   },
   "profile": {
     "title": "Profile",
@@ -534,5 +537,10 @@
       "GENERAL": "General"
     },
     "forbidden": "Admins only."
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
   }
 }

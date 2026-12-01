@@ -3,12 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0B0F1A" />
     <meta
       name="description"
       content="LevelDev — Monte de niveau avant ton prochain entretien technique : tests techniques générés par IA, correction détaillée et plan de révision."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>LevelDev — Monte de niveau avant ton prochain entretien technique</title>
+    <script>
+      // Applique le thème avant le rendu pour éviter tout flash.
+      // Doit rester synchronisé avec src/lib/theme.tsx.
+      (function () {
+        try {
+          var pref = localStorage.getItem("ld_theme") || "dark";
+          var resolved =
+            pref === "system"
+              ? window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark"
+              : pref === "light"
+                ? "light"
+                : "dark";
+          var root = document.documentElement;
+          root.dataset.theme = resolved;
+          root.classList.toggle("dark", resolved === "dark");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", resolved === "dark" ? "#0B0F1A" : "#F8FAFC");
+        } catch (e) {
+          /* localStorage indisponible : thème sombre par défaut */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

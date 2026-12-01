@@ -126,9 +126,7 @@ function ResultPreview() {
       <div>
         <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
           <span>{t("landing.preview.xpLabel")}</span>
-          <span className="font-medium text-warning-foreground dark:text-warning">
-            {t("landing.preview.xpValue")}
-          </span>
+          <span className="font-medium text-warning">{t("landing.preview.xpValue")}</span>
         </div>
         <ProgressBar value={68} barClassName="bg-warning" />
       </div>

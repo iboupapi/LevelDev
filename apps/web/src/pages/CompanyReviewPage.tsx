@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../lib/api.js";
-import { Alert, BackLink, Button } from "../components/ui.js";
+import { Alert, BackLink, Button, CodeBlock } from "../components/ui.js";
 
 interface ReviewQuestion {
   id: string;
@@ -132,11 +132,7 @@ export function CompanyReviewPage() {
                   </div>
                 </div>
                 <p className="mt-2 whitespace-pre-wrap text-sm">{q.prompt}</p>
-                {q.codeSnippet ? (
-                  <pre className="mt-2 overflow-x-auto rounded bg-muted p-2 text-xs">
-                    {q.codeSnippet}
-                  </pre>
-                ) : null}
+                {q.codeSnippet ? <CodeBlock code={q.codeSnippet} className="mt-2" /> : null}
                 {q.options?.length ? (
                   <ul className="mt-2 space-y-1 text-sm">
                     {q.options.map((o) => (

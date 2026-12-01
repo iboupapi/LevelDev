@@ -57,7 +57,9 @@ export function CompanyAttemptPage() {
       <div className="mt-4 flex gap-6 text-sm">
         <span>
           {t("company.score")} :{" "}
-          <strong>{data.scorePercent === null ? "—" : `${String(data.scorePercent)} %`}</strong>
+          <strong className="font-mono">
+            {data.scorePercent === null ? "—" : `${String(data.scorePercent)} %`}
+          </strong>
         </span>
         <span>{data.status}</span>
       </div>
@@ -71,7 +73,7 @@ export function CompanyAttemptPage() {
       <div className="mt-6 space-y-4">
         {data.answers.map((a, i) => (
           <div key={a.questionId} className="rounded-lg border border-border bg-card p-4">
-            <div className="text-xs text-muted-foreground">
+            <div className="font-mono text-xs text-muted-foreground">
               #{i + 1} · {a.type} · {a.technoSlug}
               {a.scoreRatio !== null ? ` · ${String(Math.round(a.scoreRatio * 100))} %` : ""}
             </div>

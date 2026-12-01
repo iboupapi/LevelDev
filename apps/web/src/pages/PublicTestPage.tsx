@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../lib/api.js";
-import { Alert, Button, Input } from "../components/ui.js";
+import { Alert, Button, CodeBlock, Input } from "../components/ui.js";
 import { Brand } from "../components/Logo.js";
 import { ThemeToggle } from "../components/ThemeToggle.js";
 
@@ -205,7 +205,7 @@ export function PublicTestPage() {
     <Shell>
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="text-xl font-bold">{attempt.test.title}</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="font-mono text-sm text-muted-foreground">
           {t("attempt.deadline", { time: new Date(attempt.deadlineAt).toLocaleTimeString() })}
         </p>
         <div className="mt-6 space-y-6">
@@ -216,15 +216,11 @@ export function PublicTestPage() {
             };
             return (
               <div key={q.id} className="rounded-lg border border-border bg-card p-5">
-                <div className="text-xs text-muted-foreground">
+                <div className="font-mono text-xs text-muted-foreground">
                   {t("tests.question")} {i + 1} · {q.type} · {q.points} pts
                 </div>
                 <p className="mt-1 whitespace-pre-wrap">{q.prompt}</p>
-                {q.codeSnippet ? (
-                  <pre className="mt-2 overflow-x-auto rounded bg-muted p-3 text-xs">
-                    {q.codeSnippet}
-                  </pre>
-                ) : null}
+                {q.codeSnippet ? <CodeBlock code={q.codeSnippet} className="mt-2" /> : null}
                 {q.type === "OPEN" ? (
                   <textarea
                     className="mt-3 w-full rounded border border-border bg-background p-2 text-sm"

@@ -84,8 +84,11 @@ function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: ()
             {t("mission.title")}
           </div>
           <div className="mt-1 text-lg font-bold">
-            {t("ladder.level", { level: g.level })} · {t(`rank.${String(g.level)}`)}
-            <span className="ml-2 text-sm font-normal text-muted-foreground">
+            {t("ladder.level", { level: g.level })}
+            <span className="ml-2 inline-flex items-center rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
+              {t(`rank.${String(g.level)}`)}
+            </span>
+            <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
               {g.totalXp} XP
               {g.nextLevelXp !== null ? ` · ${t("gamif.nextLevel", { xp: g.nextLevelXp })}` : ""}
             </span>

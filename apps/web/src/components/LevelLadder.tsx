@@ -61,7 +61,7 @@ export function LevelLadder({
           <li key={level} className="flex min-w-16 flex-1 items-start">
             <div className="flex flex-col items-center">
               <span
-                className={`relative flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold ${
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full border font-mono text-xs font-bold ${
                   state === "done"
                     ? "border-success/40 bg-success/15 text-success"
                     : state === "current"
@@ -87,7 +87,7 @@ export function LevelLadder({
               >
                 {t(`rank.${String(level)}`)}
               </span>
-              <span className="text-[9px] text-muted-foreground">
+              <span className="font-mono text-[9px] text-muted-foreground">
                 {t("ladder.level", { level })}
                 {threshold > 0 ? ` · ${t("ladder.xpAt", { xp: threshold })}` : ""}
               </span>

@@ -113,8 +113,8 @@ function ProfileView({ profile, isSelf }: { profile: PublicProfileDto; isSelf: b
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card padded>
           <div className="text-xs text-muted-foreground">{t("gamif.level")}</div>
-          <div className="mt-1 text-2xl font-bold">{g.level}</div>
-          <div className="text-xs text-muted-foreground">{g.totalXp} XP</div>
+          <div className="mt-1 font-mono text-2xl font-bold">{g.level}</div>
+          <div className="font-mono text-xs text-muted-foreground">{g.totalXp} XP</div>
         </Card>
         <Card padded>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -161,10 +161,12 @@ function ProfileView({ profile, isSelf }: { profile: PublicProfileDto; isSelf: b
                   >
                     {r.slug}
                   </span>
-                  <StatusPill tone="primary">
+                  <StatusPill tone="primary" className="font-mono">
                     {t("gamif.level")} {r.level}
                   </StatusPill>
-                  <span className="ml-auto w-10 text-right text-xs font-semibold">{r.avg} %</span>
+                  <span className="ml-auto w-10 text-right font-mono text-xs font-semibold">
+                    {r.avg} %
+                  </span>
                 </div>
                 <ProgressBar value={r.avg} />
               </li>
@@ -197,7 +199,10 @@ function ProfileView({ profile, isSelf }: { profile: PublicProfileDto; isSelf: b
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {new Date(a.createdAt).toLocaleDateString(i18n.language)}
                 </span>
-                <StatusPill tone={a.scorePercent === null ? "muted" : scoreTone(a.scorePercent)}>
+                <StatusPill
+                  tone={a.scorePercent === null ? "muted" : scoreTone(a.scorePercent)}
+                  className="font-mono"
+                >
                   {a.scorePercent ?? "—"} %
                 </StatusPill>
               </li>

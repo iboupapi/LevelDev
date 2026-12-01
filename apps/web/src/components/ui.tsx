@@ -2,7 +2,7 @@ import { forwardRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Eye, EyeOff, Inbox, Lock } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -158,7 +158,7 @@ interface ProgressBarProps {
 export function ProgressBar({
   value,
   className = "",
-  barClassName = "bg-primary",
+  barClassName = "bg-gradient-to-r from-primary to-info",
 }: ProgressBarProps) {
   const pct = Math.min(100, Math.max(0, value));
   return (
@@ -236,27 +236,87 @@ export function EmptyState({
   title,
   description,
   action,
+  command = "start",
   className = "",
 }: {
   title: string;
   description?: string | undefined;
   action?: ReactNode;
+  /** Commande affichée dans la ligne « terminal » décorative. */
+  command?: string | undefined;
   className?: string;
 }) {
   return (
     <div
       className={`flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-6 py-10 text-center ${className}`}
     >
-      <div
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground"
-        aria-hidden="true"
-      >
-        <Inbox className="h-5 w-5" />
-      </div>
+      <p className="terminal-line text-sm text-muted-foreground" aria-hidden="true">
+        <span className="text-primary">$</span> leveldev {command}
+        <span className="terminal-cursor" />
+      </p>
       <p className="text-sm font-medium">{title}</p>
       {description ? <p className="max-w-sm text-sm text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Bloc de code : coloration légère (commentaires, chaînes, mots-clés, */
+/* nombres, appels de fonction) via les variables --code-* du thème.   */
+/* ------------------------------------------------------------------ */
+
+const CODE_TOKEN_RE =
+  /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(?:import|export|from|default|const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|delete|typeof|instanceof|in|of|try|catch|finally|throw|async|await|yield|class|extends|super|this|static|get|set|interface|type|enum|implements|public|private|protected|readonly|abstract|as|satisfies|keyof|infer|never|unknown|any|void|null|undefined|true|false)\b|\b(?:0x[\da-fA-F]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b|[A-Za-z_$][\w$]*(?=\s*\()/g;
+
+function tokenizeCode(code: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let key = 0;
+  for (const m of code.matchAll(CODE_TOKEN_RE)) {
+    const idx = m.index;
+    if (idx > last) out.push(code.slice(last, idx));
+    const cls = m[1]
+      ? "code-comment"
+      : m[2]
+        ? "code-string"
+        : m[3]
+          ? "code-keyword"
+          : m[4]
+            ? "code-number"
+            : "code-function";
+    out.push(
+      <span key={key++} className={cls}>
+        {m[0]}
+      </span>,
+    );
+    last = idx + m[0].length;
+  }
+  if (last < code.length) out.push(code.slice(last));
+  return out;
+}
+
+export function CodeBlock({
+  code,
+  className = "",
+  label,
+}: {
+  code: string;
+  className?: string;
+  /** Petite étiquette discrète (ex. langage). */
+  label?: string | undefined;
+}) {
+  return (
+    <pre
+      className={`overflow-x-auto rounded-lg border border-border bg-muted p-4 font-mono text-sm leading-relaxed ${className}`}
+    >
+      {label ? (
+        <div className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+          {label}
+        </div>
+      ) : null}
+      <code>{tokenizeCode(code)}</code>
+    </pre>
   );
 }
 
@@ -324,7 +384,7 @@ export function LevelRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold leading-none text-foreground">{level}</span>
+        <span className="text-2xl font-bold font-mono leading-none text-foreground">{level}</span>
         <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
           XP
         </span>
@@ -347,5 +407,6 @@ export function technoStyle(slug: string): CSSProperties {
     color: `hsl(${v})`,
     backgroundColor: `hsl(${v} / 0.12)`,
     borderColor: `hsl(${v} / 0.35)`,
+    fontFamily: "ui-monospace, Menlo, Consolas, monospace",
   };
 }

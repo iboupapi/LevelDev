@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, Flag, Timer } from "lucide-react";
 import type { AttemptDto, AttemptQuestionDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
-import { Alert, Button, technoStyle } from "../components/ui.js";
+import { Alert, Button, CodeBlock, technoStyle } from "../components/ui.js";
 
 function formatTime(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -253,7 +253,7 @@ export function AttemptPage() {
                   }}
                   aria-label={`${t("attempt.question")} ${String(i + 1)}`}
                   aria-current={active ? "true" : undefined}
-                  className={`relative flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-medium transition ${
+                  className={`relative flex h-9 w-9 items-center justify-center rounded-lg border font-mono text-sm font-medium transition ${
                     active
                       ? "border-primary bg-primary text-primary-foreground"
                       : answered
@@ -278,7 +278,7 @@ export function AttemptPage() {
         {/* Question courante */}
         {q && answer ? (
           <section className="flex-1 rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
               <span
                 className="rounded-full border px-2 py-0.5 text-[11px] font-medium"
                 style={technoStyle(q.technoSlug)}
@@ -296,9 +296,11 @@ export function AttemptPage() {
 
             <p className="whitespace-pre-wrap text-base leading-relaxed">{q.prompt}</p>
             {q.codeSnippet ? (
-              <pre className="mt-4 overflow-x-auto rounded-lg bg-muted p-4 text-sm">
-                <code className={q.codeLanguage ?? ""}>{q.codeSnippet}</code>
-              </pre>
+              <CodeBlock
+                code={q.codeSnippet}
+                label={q.codeLanguage ?? undefined}
+                className="mt-4"
+              />
             ) : null}
 
             {q.type === "OPEN" ? (
@@ -413,7 +415,7 @@ export function AttemptPage() {
                 {t("attempt.saved")}
               </span>
             ) : null}
-            <span className="text-xs text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {answeredCount}/{questions.length} {t("attempt.answered")}
             </span>
             {confirming ? (

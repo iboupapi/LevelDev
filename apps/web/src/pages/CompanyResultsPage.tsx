@@ -83,7 +83,7 @@ export function CompanyResultsPage() {
                   <div className="text-xs text-muted-foreground">{r.candidateEmail}</div>
                 </td>
                 <td>{r.status}</td>
-                <td className="font-semibold">
+                <td className="font-mono font-semibold">
                   {r.scorePercent === null ? "—" : `${String(r.scorePercent)} %`}
                 </td>
                 <td className="text-xs text-muted-foreground">

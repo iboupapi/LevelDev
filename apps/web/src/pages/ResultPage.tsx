@@ -6,7 +6,16 @@ import { Award, ChevronDown, RotateCcw, ThumbsDown, ThumbsUp, TrendingUp } from 
 import type { AttemptResultDto, AttemptResultQuestionDto, ProgressDto } from "@leveldev/shared";
 import { apiFetch, ApiError } from "../lib/api.js";
 import { useAuth } from "../lib/auth.js";
-import { Alert, BackLink, Badge, Button, Card, StatusPill, technoStyle } from "../components/ui.js";
+import {
+  Alert,
+  BackLink,
+  Badge,
+  Button,
+  Card,
+  CodeBlock,
+  StatusPill,
+  technoStyle,
+} from "../components/ui.js";
 import type { StatusTone } from "../components/ui.js";
 import { levelForXp } from "../components/LevelLadder.js";
 
@@ -92,7 +101,7 @@ function ScoreRing({ score, size = 148 }: { score: number; size?: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold leading-none">{pct} %</span>
+        <span className="text-3xl font-bold font-mono leading-none">{pct} %</span>
         <span className="mt-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
           score
         </span>
@@ -223,9 +232,12 @@ function QuestionReview({ q, index }: { q: AttemptResultQuestionDto; index: numb
           <span className="truncate font-semibold">
             {index + 1}. {q.technoSlug}
           </span>
-          <span className="hidden text-xs text-muted-foreground sm:inline">{q.type}</span>
+          <span className="hidden font-mono text-xs text-muted-foreground sm:inline">{q.type}</span>
         </div>
-        <StatusPill tone={score === null ? "muted" : score >= 60 ? "success" : "danger"}>
+        <StatusPill
+          tone={score === null ? "muted" : score >= 60 ? "success" : "danger"}
+          className="font-mono"
+        >
           {score === null ? "—" : `${String(score)} %`}
         </StatusPill>
       </button>
@@ -233,11 +245,7 @@ function QuestionReview({ q, index }: { q: AttemptResultQuestionDto; index: numb
       {open ? (
         <div className="space-y-3 border-t border-border px-4 py-4 text-sm">
           <p className="whitespace-pre-wrap">{q.prompt}</p>
-          {q.codeSnippet ? (
-            <pre className="overflow-x-auto rounded-lg bg-muted p-3 text-xs">
-              <code>{q.codeSnippet}</code>
-            </pre>
-          ) : null}
+          {q.codeSnippet ? <CodeBlock code={q.codeSnippet} /> : null}
 
           <div>
             <div className="font-medium">{t("result.yourAnswer")}</div>
@@ -408,7 +416,7 @@ export function ResultPage() {
                         style={{ width: `${String(Math.min(100, b.score))}%` }}
                       />
                     </div>
-                    <span className="w-9 text-right font-medium">{b.score} %</span>
+                    <span className="w-9 text-right font-mono font-medium">{b.score} %</span>
                   </li>
                 ))}
               </ul>
@@ -423,7 +431,7 @@ export function ResultPage() {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             {result.xpEarned !== null ? (
               <div>
-                <div className="flex items-center gap-1.5 text-3xl font-bold text-primary">
+                <div className="flex items-center gap-1.5 font-mono text-3xl font-bold text-primary">
                   <TrendingUp className="h-6 w-6" aria-hidden="true" />+{xpDisplay} XP
                 </div>
                 <div className="text-xs text-muted-foreground">{t("gamif.totalXp")}</div>

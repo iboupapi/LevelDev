@@ -117,7 +117,7 @@ export function ProgressPage() {
       <Card className="mt-6 border-primary/25 bg-primary/5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 text-lg font-bold text-primary">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-primary/10 font-mono text-lg font-bold text-primary">
               {g.level}
             </div>
             <div className="min-w-0">
@@ -125,8 +125,8 @@ export function ProgressPage() {
                 {t("gamif.level")}
               </div>
               <div className="text-lg font-bold">
-                {g.totalXp} XP
-                <span className="ml-2 text-sm font-semibold text-primary">
+                <span className="font-mono">{g.totalXp} XP</span>
+                <span className="ml-2 inline-flex items-center rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
                   {t(`rank.${String(g.level)}`)}
                 </span>
               </div>
@@ -218,8 +218,10 @@ export function ProgressPage() {
                   >
                     {tp.technoSlug}
                   </span>
-                  <span className="w-20 text-right text-sm font-semibold">{tp.xp} XP</span>
-                  <StatusPill tone="primary">
+                  <span className="w-20 text-right font-mono text-sm font-semibold">
+                    {tp.xp} XP
+                  </span>
+                  <StatusPill tone="primary" className="font-mono">
                     {t("gamif.level")} {tp.level}
                   </StatusPill>
                 </div>
@@ -246,13 +248,15 @@ export function ProgressPage() {
         ) : (
           <>
             <div className="mt-4">
-              <div className="mb-1 text-xs font-medium text-muted-foreground">global</div>
+              <div className="mb-1 font-mono text-xs font-medium text-muted-foreground">global</div>
               <TechnoChart points={globalSeries} />
             </div>
             <div className="mt-4 space-y-4">
               {[...techSeries.entries()].map(([slug, points]) => (
                 <div key={slug}>
-                  <div className="mb-1 text-xs font-medium text-muted-foreground">{slug}</div>
+                  <div className="mb-1 font-mono text-xs font-medium text-muted-foreground">
+                    {slug}
+                  </div>
                   <TechnoChart points={points} color={technoStyle(slug).color} />
                 </div>
               ))}
@@ -282,6 +286,7 @@ export function ProgressPage() {
                             ? "muted"
                             : scoreTone(a.scorePercent)
                       }
+                      className="font-mono"
                     >
                       {a.scorePercent ?? "—"} %
                     </StatusPill>

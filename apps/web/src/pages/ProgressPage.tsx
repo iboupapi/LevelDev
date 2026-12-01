@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Flame } from "lucide-react";
+import { Flame, ShieldCheck } from "lucide-react";
 import type { ProgressDto } from "@leveldev/shared";
 import { apiFetch } from "../lib/api.js";
+import { RANK_THRESHOLDS, LevelLadder, levelForXp } from "../components/LevelLadder.js";
 import {
   Alert,
   BackLink,
@@ -17,9 +18,6 @@ import {
 } from "../components/ui.js";
 import { AppShell } from "../components/AppShell.js";
 import type { StatusTone } from "../components/ui.js";
-
-/** Seuils XP du niveau (miroir de LEVEL_THRESHOLDS côté API). */
-const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500] as const;
 
 function scoreTone(score: number): StatusTone {
   if (score >= 70) return "success";
@@ -95,13 +93,20 @@ export function ProgressPage() {
     .map((a) => ({ date: a.createdAt, score: a.scorePercent ?? 0 }));
 
   // Progression XP dans le niveau courant.
-  const levelStart = LEVEL_THRESHOLDS[g.level - 1] ?? 0;
+  const levelStart = RANK_THRESHOLDS[g.level - 1] ?? 0;
   const levelEnd =
-    g.nextLevelXp ?? LEVEL_THRESHOLDS[Math.min(g.level, LEVEL_THRESHOLDS.length - 1)] ?? levelStart;
+    g.nextLevelXp ?? RANK_THRESHOLDS[Math.min(g.level, RANK_THRESHOLDS.length - 1)] ?? levelStart;
   const xpPct =
     levelEnd > levelStart
       ? Math.min(100, Math.max(0, ((g.totalXp - levelStart) / (levelEnd - levelStart)) * 100))
       : 100;
+
+  /** Progression dans le niveau courant d'une techno (mêmes seuils que le global). */
+  const technoPct = (xp: number, level: number): number => {
+    const start = RANK_THRESHOLDS[level - 1] ?? 0;
+    const end = RANK_THRESHOLDS[Math.min(level, RANK_THRESHOLDS.length - 1)] ?? start;
+    return end > start ? Math.min(100, Math.max(0, ((xp - start) / (end - start)) * 100)) : 100;
+  };
 
   return (
     <AppShell>
@@ -119,13 +124,42 @@ export function ProgressPage() {
               <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {t("gamif.level")}
               </div>
-              <div className="text-lg font-bold">{g.totalXp} XP</div>
+              <div className="text-lg font-bold">
+                {g.totalXp} XP
+                <span className="ml-2 text-sm font-semibold text-primary">
+                  {t(`rank.${String(g.level)}`)}
+                </span>
+              </div>
               <div className="mt-2 max-w-48">
                 <ProgressBar value={xpPct} />
               </div>
               {g.nextLevelXp !== null ? (
                 <div className="mt-1 text-xs text-muted-foreground">
                   {t("gamif.nextLevel", { xp: g.nextLevelXp })}
+                </div>
+              ) : null}
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                {g.xpToNextRank !== null && g.xpToNextRank > 0 ? (
+                  <span>{t("gamif.xpToNextRank", { xp: g.xpToNextRank })}</span>
+                ) : null}
+                {g.estimatedTestsToNextRank !== null ? (
+                  <span>{t("gamif.estTests", { count: g.estimatedTestsToNextRank })}</span>
+                ) : null}
+                <span>{t("gamif.dailyXp", { xp: g.dailyXp, cap: g.dailyXpCap })}</span>
+              </div>
+              {g.rankCeiling < levelForXp(g.totalXp) ? (
+                <div className="mt-1 text-xs font-medium text-warning">
+                  {t("gamif.rankCeiling", { rank: t(`rank.${String(g.rankCeiling)}`) })}
+                </div>
+              ) : null}
+              {g.pendingTrial ? (
+                <div className="mt-1 flex items-center gap-2 text-xs font-medium text-warning">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("trial.title", {
+                    rank: g.pendingTrial.rank,
+                    level: t(`levels.${g.pendingTrial.level}`),
+                    score: Math.round(g.pendingTrial.passScore * 100),
+                  })}
                 </div>
               ) : null}
             </div>
@@ -146,6 +180,18 @@ export function ProgressPage() {
         </div>
       </Card>
 
+      {/* Organigramme complet des niveaux */}
+      <Card className="mt-6">
+        <h2 className="font-semibold">{t("ladder.title")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("ladder.desc")}</p>
+        <LevelLadder
+          currentLevel={g.level}
+          totalXp={g.totalXp}
+          passedTrials={g.passedTrials}
+          className="mt-4"
+        />
+      </Card>
+
       {/* Badges */}
       <Card className="mt-6">
         <h2 className="font-semibold">{t("gamif.badges")}</h2>
@@ -164,20 +210,20 @@ export function ProgressPage() {
           <h2 className="font-semibold">{t("gamif.perTechno")}</h2>
           <ul className="mt-3 space-y-2">
             {g.perTechno.map((tp) => (
-              <li
-                key={tp.technoSlug}
-                className="flex items-center gap-3 rounded-lg border border-border/60 px-3 py-2"
-              >
-                <span
-                  className="w-36 truncate rounded-full border px-2 py-0.5 text-center text-xs font-medium"
-                  style={technoStyle(tp.technoSlug)}
-                >
-                  {tp.technoSlug}
-                </span>
-                <span className="w-20 text-right text-sm font-semibold">{tp.xp} XP</span>
-                <StatusPill tone="primary">
-                  {t("gamif.level")} {tp.level}
-                </StatusPill>
+              <li key={tp.technoSlug} className="rounded-lg border border-border/60 px-3 py-2">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="w-36 truncate rounded-full border px-2 py-0.5 text-center text-xs font-medium"
+                    style={technoStyle(tp.technoSlug)}
+                  >
+                    {tp.technoSlug}
+                  </span>
+                  <span className="w-20 text-right text-sm font-semibold">{tp.xp} XP</span>
+                  <StatusPill tone="primary">
+                    {t("gamif.level")} {tp.level}
+                  </StatusPill>
+                </div>
+                <ProgressBar value={technoPct(tp.xp, tp.level)} className="mt-2" />
               </li>
             ))}
           </ul>

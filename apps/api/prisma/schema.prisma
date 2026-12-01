@@ -133,6 +133,7 @@ model User {
   technoXp          TechnoXp[]
   badges            UserBadge[]
   feedbacks         Feedback[]
+  rankTrialPasses   RankTrialPass[]
 
   @@map("users")
 }
@@ -180,6 +181,8 @@ model Test {
   showResultToCandidate Boolean    @default(false) @map("show_result_to_candidate")
   generationMeta        Json?      @map("generation_meta") // { model, tokens, durationMs, promptVersion }
   sourceAttemptId       String?    @map("source_attempt_id") @db.Uuid
+  // Rang concerné si ce test est une épreuve de passage (sinon null).
+  trialRank             Int?       @map("trial_rank")
   archivedAt            DateTime?  @map("archived_at") @db.Timestamptz
   createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime   @updatedAt @map("updated_at") @db.Timestamptz
@@ -279,6 +282,21 @@ model TechnoXp {
   @@map("techno_xp")
 }
 
+// Épreuve de passage réussie pour un rang (5, 7, 9, 10).
+model RankTrialPass {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  rank      Int
+  attemptId String   @unique @map("attempt_id") @db.Uuid
+  passedAt  DateTime @default(now()) @map("passed_at") @db.Timestamptz
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, rank])
+  @@map("rank_trial_passes")
+}
+
 model UserBadge {
   id              String   @id @default(uuid()) @db.Uuid
   userId          String   @map("user_id") @db.Uuid
@@ -312,6 +330,8 @@ model Attempt {
   weakTopics        Json?         @map("weak_topics")
   focusLossCount    Int           @default(0) @map("focus_loss_count")
   xpEarned          Int?          @map("xp_earned")
+  // Détail du calcul d'XP (formule, malus, plafonds) pour l'écran de résultat.
+  xpDetail          Json?         @map("xp_detail")
   ipHash            String?       @map("ip_hash")
   userAgent         String?       @map("user_agent")
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -320,8 +340,9 @@ model Attempt {
   test     Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
   user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   answers  Answer[]
-  xpEvent  XpEvent?
-  badges   UserBadge[]
+  xpEvent        XpEvent?
+  badges         UserBadge[]
+  rankTrialPass  RankTrialPass?
 
   @@index([testId, status])
   @@index([candidateEmail, testId])

@@ -59,6 +59,12 @@ const TermsPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import("./pages/SettingsPage.js").then((m) => ({ default: m.SettingsPage })),
 );
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage.js").then((m) => ({ default: m.ProfilePage })),
+);
+const PublicProfilePage = lazy(() =>
+  import("./pages/ProfilePage.js").then((m) => ({ default: m.PublicProfilePage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -143,6 +149,15 @@ export function App() {
                   </RequireAuth>
                 }
               />
+              <Route
+                path="/profile"
+                element={
+                  <RequireAuth>
+                    <ProfilePage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/profile/:id" element={<PublicProfilePage />} />
               <Route
                 path="/company/tests/:id/review"
                 element={

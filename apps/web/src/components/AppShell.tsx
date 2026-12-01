@@ -10,6 +10,7 @@ import {
   PlusCircle,
   Settings,
   TrendingUp,
+  User,
 } from "lucide-react";
 import { useAuth } from "../lib/auth.js";
 import { Badge, Button, Card } from "./ui.js";
@@ -172,6 +173,7 @@ const NAV_ICONS = {
   dashboard: LayoutDashboard,
   newTest: PlusCircle,
   progress: TrendingUp,
+  profile: User,
   settings: Settings,
 } as const;
 
@@ -185,7 +187,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: "/dashboard", label: t("nav.dashboard"), icon: NAV_ICONS.dashboard },
     { to: "/tests/new", label: t("nav.newTest"), icon: NAV_ICONS.newTest },
     ...(!isRecruiter
-      ? [{ to: "/progress", label: t("nav.progress"), icon: NAV_ICONS.progress }]
+      ? [
+          { to: "/progress", label: t("nav.progress"), icon: NAV_ICONS.progress },
+          { to: "/profile", label: t("nav.profile"), icon: NAV_ICONS.profile },
+        ]
       : []),
     { to: "/settings", label: t("nav.settings"), icon: NAV_ICONS.settings },
   ];
@@ -241,7 +246,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Bottom nav mobile */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden">
-        <div className={`grid ${isRecruiter ? "grid-cols-3" : "grid-cols-4"}`}>
+        <div className={`grid ${isRecruiter ? "grid-cols-3" : "grid-cols-5"}`}>
           {items.map((item) => (
             <NavLink
               key={item.to}

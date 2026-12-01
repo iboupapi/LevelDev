@@ -14,7 +14,7 @@ import { callLlmLogged, type LlmCallContext } from "../llm/llm.calls.js";
 import type { LlmClient } from "../llm/llm.client.js";
 import { buildGradePrompt } from "../llm/prompts/grade.js";
 import { buildSummaryPrompt } from "../llm/prompts/summary.js";
-import { awardAttemptXp } from "../gamification/gamification.service.js";
+import { awardAttemptXp, recordRankTrialPass } from "../gamification/gamification.service.js";
 
 const GRADE_CONCURRENCY = 3;
 
@@ -272,6 +272,9 @@ export async function gradeAttempt(attemptId: string, llm?: LlmClient): Promise<
       attemptId,
       graded.map((g) => ({ ratio: g.ratio, technoSlug: g.q.technoSlug })),
     );
+    await recordRankTrialPass(attemptId).catch((err: unknown) => {
+      logger.error({ err, attemptId }, "rank_trial_pass_failed");
+    });
   } catch (err) {
     logger.error({ err, attemptId }, "xp_award_unexpected_error");
   }

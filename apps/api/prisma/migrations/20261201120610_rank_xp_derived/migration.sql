@@ -1,0 +1,11 @@
+-- Recalcul des rangs avec la nouvelle règle d'XP.
+--
+-- Les rangs ne sont PAS stockés : ils sont dérivés à la lecture de la somme
+-- des xp_events (rankForXp dans @leveldev/shared). Le changement de seuils
+-- (0, 150, 500, …, 30000) s'applique donc automatiquement à l'XP existant,
+-- sans suppression ni réécriture d'XP — migration additive et sûre.
+--
+-- Seule donnée à préparer : les anciennes tentatives n'ont pas de xp_detail
+-- (colonne nullable, ajoutée dans 20261201115709_rank_trials_xp_detail).
+-- Rien à backfiller : le détail n'est affiché que pour les nouvelles corrections.
+SELECT 1;

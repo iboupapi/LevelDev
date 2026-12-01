@@ -13,6 +13,7 @@ import { logger } from "../../common/logger.js";
 import type { Attempt, Test, TestQuestion } from "@prisma/client";
 import { gradeAttempt } from "./grading.service.js";
 import { reportsRepository } from "../reports/reports.repository.js";
+import { XP_PENALTY_EXPIRED_ATTEMPT } from "../gamification/gamification.service.js";
 
 function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -59,11 +60,44 @@ async function getOwnedAttempt(userId: string, attemptId: string) {
 async function expireIfNeeded(
   attempt: Attempt & { test: Test },
 ): Promise<Attempt & { test: Test }> {
-  if (attempt.status === "IN_PROGRESS" && attempt.deadlineAt < new Date()) {
-    await prisma.attempt.update({ where: { id: attempt.id }, data: { status: "EXPIRED" } });
+  if (attempt.status !== "IN_PROGRESS" || attempt.deadlineAt >= new Date()) {
+    return attempt;
+  }
+  // Transition atomique : une seule expiration → une seule pénalité XP.
+  const { count } = await prisma.attempt.updateMany({
+    where: { id: attempt.id, status: "IN_PROGRESS" },
+    data: { status: "EXPIRED" },
+  });
+  if (count === 1) {
+    // Abandon = pénalité d'XP (une seule fois, le temps est écoulé).
+    if (attempt.userId) {
+      await prisma.xpEvent
+        .create({
+          data: {
+            userId: attempt.userId,
+            attemptId: attempt.id,
+            xpEarned: -XP_PENALTY_EXPIRED_ATTEMPT,
+          },
+        })
+        .catch((err: unknown) => {
+          logger.error({ err, attemptId: attempt.id }, "expiry_xp_penalty_failed");
+        });
+    }
     return { ...attempt, status: "EXPIRED" };
   }
-  return attempt;
+  return { ...attempt, status: "EXPIRED" };
+}
+
+/** Perte de concentration signalée pendant la tentative (onglet perdu, etc.). */
+export async function reportFocusLoss(userId: string, attemptId: string): Promise<void> {
+  const attempt = await prisma.attempt.findUnique({ where: { id: attemptId } });
+  if (attempt?.userId !== userId || attempt.status !== "IN_PROGRESS") {
+    throw AppError.conflict("attempt_closed");
+  }
+  await prisma.attempt.update({
+    where: { id: attemptId },
+    data: { focusLossCount: { increment: 1 } },
+  });
 }
 
 export async function startAttempt(userId: string, testId: string) {
@@ -73,6 +107,26 @@ export async function startAttempt(userId: string, testId: string) {
   }
   if (test.status !== "READY") {
     throw AppError.conflict("test_not_ready");
+  }
+
+  // Épreuve de passage : une tentative par fenêtre de cooldown.
+  if (test.trialRank !== null) {
+    const { RANK_TRIALS } = await import("@leveldev/shared");
+    const def = RANK_TRIALS[test.trialRank];
+    if (def) {
+      const since = new Date(Date.now() - def.cooldownDays * 24 * 60 * 60 * 1000);
+      const recent = await prisma.attempt.findFirst({
+        where: {
+          userId,
+          createdAt: { gte: since },
+          test: { trialRank: test.trialRank },
+        },
+        select: { id: true },
+      });
+      if (recent) {
+        throw AppError.conflict("trial_cooldown");
+      }
+    }
   }
 
   // Reprendre une tentative en cours si elle existe et n'est pas expirée.
@@ -281,6 +335,7 @@ export async function getResultDto(
     weakTopics: attempt.weakTopics ?? null,
     focusLossCount: attempt.focusLossCount,
     xpEarned: attempt.xpEarned,
+    xpDetail: (attempt.xpDetail as AttemptResultDto["xpDetail"]) ?? null,
     newBadges: (
       await prisma.userBadge.findMany({
         where: { userId, sourceAttemptId: attemptId },

@@ -10,7 +10,13 @@ import {
   validateParams,
 } from "../../common/http.js";
 import { authenticate } from "../auth/auth.middleware.js";
-import { createPracticeTest, getTestDto, listMyTests, retryGeneration } from "./tests.service.js";
+import {
+  createPracticeTest,
+  createRankTrial,
+  getTestDto,
+  listMyTests,
+  retryGeneration,
+} from "./tests.service.js";
 
 const idParams = z.object({ id: z.string().uuid() });
 
@@ -26,6 +32,18 @@ testsRouter.post(
       userId(req),
       req.body as z.infer<typeof createTestSchema>,
     );
+    created(res, await getTestDto(userId(req), test.id));
+  }),
+);
+
+const trialBody = z.object({ rank: z.number().int().min(1).max(10) });
+
+testsRouter.post(
+  "/trials",
+  validateBody(trialBody),
+  asyncHandler(async (req, res) => {
+    const { rank } = req.body as { rank: number };
+    const test = await createRankTrial(userId(req), rank);
     created(res, await getTestDto(userId(req), test.id));
   }),
 );

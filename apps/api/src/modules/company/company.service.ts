@@ -53,7 +53,7 @@ export async function createCompanyTest(ownerId: string, input: CreateTestInput)
       kind: "COMPANY",
       ownerId,
       organizationId: organization.id,
-      title: input.title ?? null,
+      title: input.title,
       language: input.language,
       level: input.level,
       technologies: input.technologies,

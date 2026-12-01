@@ -4,6 +4,7 @@ import { TestLevel } from "./enums.js";
 
 describe("createTestSchema", () => {
   const base = {
+    title: "Révision JavaScript",
     level: TestLevel.MID,
     technologies: [{ slug: "go", label: "Go", weight: 1 }],
     questionTypes: { mcqSingle: 60, mcqMulti: 15, open: 25 },
@@ -22,9 +23,10 @@ describe("createTestSchema", () => {
     expect(result.language).toBe("fr");
   });
 
-  it("requires title for COMPANY tests", () => {
-    const result = createTestSchema.safeParse({ ...base, kind: "COMPANY" });
-    expect(result.success).toBe(false);
+  it("requires a title for every kind", () => {
+    const { title: _title, ...noTitle } = base;
+    expect(createTestSchema.safeParse(noTitle).success).toBe(false);
+    expect(createTestSchema.safeParse({ ...base, kind: "COMPANY" }).success).toBe(true);
   });
 
   it("rejects question type mix not summing to 100", () => {

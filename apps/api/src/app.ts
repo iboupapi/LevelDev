@@ -15,6 +15,7 @@ import { reportsRouter } from "./modules/reports/reports.routes.js";
 import { progressRouter } from "./modules/progress/progress.routes.js";
 import { feedbackRouter } from "./modules/feedback/feedback.routes.js";
 import { companyRouter, publicRouter } from "./modules/company/company.routes.js";
+import { profilesRouter } from "./modules/profiles/profiles.routes.js";
 import { API_PREFIX } from "@leveldev/shared";
 
 export function createApp() {
@@ -59,6 +60,7 @@ export function createApp() {
   app.use(`${API_PREFIX}/feedback`, feedbackRouter);
   app.use(`${API_PREFIX}/company`, companyRouter);
   app.use(`${API_PREFIX}/public`, publicRouter);
+  app.use(`${API_PREFIX}/public/profiles`, profilesRouter);
   app.get("/health", (_req, res) => {
     res.redirect(301, `${API_PREFIX}/health`);
   });

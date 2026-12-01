@@ -161,12 +161,13 @@
     "history": "History",
     "recruit": "Recruiting",
     "progress": "Progress",
+    "profile": "Profile",
     "settings": "Settings"
   },
   "levels": {
     "BEGINNER": "Beginner",
     "JUNIOR": "Junior",
-    "MID": "Mid-level",
+    "MID": "Confirmed",
     "SENIOR": "Senior",
     "LEAD": "Lead"
   },
@@ -208,6 +209,8 @@
     "kindPractice": "Practice",
     "kindCompany": "Company",
     "title": "Test title",
+    "titlePlaceholder": "E.g. JS closures review, Algo drills…",
+    "titleRequired": "Give your test a name.",
     "difficulty": "difficulty",
     "suggestions": "Suggestions",
     "emptyDesc": "Create your first test to start training."
@@ -256,8 +259,32 @@
     "retest": "Retake on my weak points",
     "retestCreating": "Creating targeted test…",
     "xpEarned": "+{{xp}} XP",
+    "focusPenalty": "Focus loss: −{{xp}} XP",
     "badgeUnlocked": "Badge unlocked",
-    "levelUp": "Level {{level}} reached!"
+    "levelUp": "Level {{level}} reached!",
+    "xpDetail": "{{score}}% · {{level}} test · +{{xp}} XP",
+    "xpDailyCap": "daily cap {{xp}}/{{cap}}",
+    "xpReasons": {
+      "below_min_score": "score below 50%: no XP",
+      "too_fast": "test too fast: no XP",
+      "diminishing_returns": "diminishing returns",
+      "below_min_level": "test level below rank minimum",
+      "trial_cap": "XP blocked: rank trial required",
+      "daily_cap": "daily cap reached",
+      "focus_penalty": "focus losses"
+    }
+  },
+  "rank": {
+    "1": "Novice",
+    "2": "Initiate",
+    "3": "Apprentice",
+    "4": "Companion",
+    "5": "Practitioner",
+    "6": "Artisan",
+    "7": "Expert",
+    "8": "Master",
+    "9": "Grand Master",
+    "10": "Legend"
   },
   "gamif": {
     "title": "Gamification",
@@ -269,7 +296,12 @@
     "perTechno": "XP per technology",
     "scoreHistory": "Score history",
     "noData": "Finish a test to see your progress.",
-    "nextLevel": "Next level at {{xp}} XP"
+    "nextLevel": "Next level at {{xp}} XP",
+    "rank": "Rank",
+    "nextRank": "Next rank at {{xp}} XP",
+    "dailyXp": "XP today {{xp}}/{{cap}}",
+    "estTests": "~{{count}} tests to go",
+    "rankCeiling": "Max unlocked rank: {{rank}}"
   },
   "badgeNames": {
     "FIRST_TEST": "First test",
@@ -381,10 +413,41 @@
     "dangerZone": "Danger zone",
     "saveError": "Could not save. Please try again."
   },
+  "profile": {
+    "title": "Profile",
+    "memberSince": "Member since {{date}}",
+    "levelShort": "Lvl.",
+    "share": "Share my profile",
+    "linkCopied": "Link copied!",
+    "edit": "Edit",
+    "mastery": "Mastery by technology",
+    "masteryEmpty": "No data yet: take your first test to see your strengths.",
+    "recentResults": "Recent results",
+    "noResults": "No graded test yet.",
+    "notFound": "Profile not found.",
+    "publicCtaTitle": "Train like this profile",
+    "publicCtaDesc": "Create your LevelDev account and get tested on the same technologies."
+  },
   "mission": {
     "title": "Next mission",
     "firstTest": "Take your first test",
-    "retakeWeak": "Retake a test on your weak spots"
+    "retakeWeak": "Retake a test on your weak spots",
+    "weakCta": "Work on my weak spots",
+    "badgesEarned": "{{earned}}/{{total}} badges"
+  },
+  "ladder": {
+    "title": "Level roadmap",
+    "desc": "Each milestone requires cumulative XP. Levels are shared across all technologies.",
+    "level": "Lvl. {{level}}",
+    "xpAt": "{{xp}} XP",
+    "viewAll": "View the full roadmap"
+  },
+  "weakness": {
+    "title": "Weak spots",
+    "desc": "Topics where you scored lowest on your graded tests. Pick one or more to create a targeted review test.",
+    "empty": "No weak spot detected: keep it up!",
+    "create": "Create review test",
+    "selected": "{{count}} selected"
   },
   "badgeHints": {
     "FIRST_TEST": "Finish your first graded test",
@@ -426,5 +489,13 @@
     "sent": "Thanks for your feedback!",
     "again": "Send another",
     "sendError": "Could not send, try again."
+  },
+  "trial": {
+    "badge": "Trial required",
+    "title": "Rank {{rank}} trial",
+    "desc": "20 {{level}}-level questions — pass at {{score}}% minimum. One attempt every {{days}} days.",
+    "cta": "Take the trial",
+    "cooldown": "Trial already attempted — retry on {{date}}.",
+    "passed": "Trial passed"
   }
 }

@@ -15,6 +15,7 @@ export interface CreateTestData {
   durationMinutes: number;
   questionTypes: Prisma.InputJsonValue;
   sourceAttemptId?: string | null;
+  trialRank?: number | null;
   // Champs COMPANY
   isPublished?: boolean;
   expiresAt?: Date | null;
@@ -39,6 +40,7 @@ export const testsRepository = {
         durationMinutes: data.durationMinutes,
         questionTypes: data.questionTypes,
         sourceAttemptId: data.sourceAttemptId ?? null,
+        trialRank: data.trialRank ?? null,
         isPublished: data.isPublished ?? false,
         expiresAt: data.expiresAt ?? null,
         maxAttemptsPerEmail: data.maxAttemptsPerEmail ?? 1,

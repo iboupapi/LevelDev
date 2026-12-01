@@ -15,6 +15,7 @@ import {
   getAttemptDto,
   getResultDto,
   listMyAttempts,
+  reportFocusLoss,
   saveAnswer,
   startAttempt,
   submitAttempt,
@@ -76,6 +77,16 @@ attemptsRouter.post(
     const { attemptId } = req.params as { attemptId: string };
     const result = await submitAttempt(userId(req), attemptId);
     accepted(res, result);
+  }),
+);
+
+attemptsRouter.post(
+  "/:attemptId/focus-loss",
+  validateParams(attemptParams),
+  asyncHandler(async (req, res) => {
+    const { attemptId } = req.params as { attemptId: string };
+    await reportFocusLoss(userId(req), attemptId);
+    ok(res, { recorded: true });
   }),
 );
 

@@ -69,6 +69,7 @@ describe("practice flow end-to-end", () => {
       .post(TESTS)
       .set(auth)
       .send({
+        title: "Flow test",
         level: "JUNIOR",
         language: "fr",
         technologies: [{ slug: "javascript", label: "JavaScript", weight: 1 }],
@@ -160,6 +161,7 @@ describe("practice flow end-to-end", () => {
     setEnvForTests({ QUOTA_PRACTICE_PER_DAY: 1 });
     try {
       const payload = {
+        title: "Quota test",
         level: "MID",
         language: "fr",
         technologies: [{ slug: "git", label: "Git", weight: 1 }],

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Role } from "./enums.js";
 
 export const ReportReason = {
   WRONG_ANSWER: "WRONG_ANSWER",
@@ -104,8 +105,35 @@ export interface AttemptResultDto {
   weakTopics: unknown;
   focusLossCount: number;
   xpEarned: number | null;
+  /** Détail du calcul d'XP (formule, malus, plafonds) pour l'écran de résultat. */
+  xpDetail: XpDetailDto | null;
   newBadges: string[];
   questions: AttemptResultQuestionDto[];
+}
+
+export interface XpDetailDto {
+  /** XP brut avant tout malus/plafond. */
+  baseXp: number;
+  /** Qualité retenue (0-1). */
+  quality: number;
+  /** Multiplicateur du niveau du test. */
+  levelMultiplier: number;
+  /** Facteur de rendement décroissant (1 / 0.5 / 0.25 / 0). */
+  diminishingFactor: number;
+  /** Facteur du niveau minimal de rang (1 ou 0.25). */
+  minLevelFactor: number;
+  /** XP avant plafonds journalier et épreuve. */
+  beforeCaps: number;
+  /** XP accordé après plafonds et pénalités. */
+  xpEarned: number;
+  /** Vrai si le plafond journalier a tronqué le gain. */
+  dailyCapHit: boolean;
+  /** Vrai si le blocage d'épreuve a tronqué le gain. */
+  trialCapHit: boolean;
+  /** Pénalité de perte de concentration déduite. */
+  focusPenalty: number;
+  /** Codes explicatifs quand le gain est réduit ou nul. */
+  reasons: string[];
 }
 
 export interface AttemptListItemDto {
@@ -117,12 +145,28 @@ export interface AttemptListItemDto {
   createdAt: string;
 }
 
+export interface WeakTopicDto {
+  technoSlug: string;
+  topic: string;
+  score: number;
+}
+
 export interface ProgressAttemptDto {
   id: string;
   testTitle: string;
+  level: string;
   createdAt: string;
   scorePercent: number | null;
   scoreBreakdown: { technoSlug: string; score: number }[] | null;
+  weakTopics: WeakTopicDto[] | null;
+}
+
+export interface RankTrialDto {
+  rank: number;
+  level: string;
+  passScore: number;
+  questionCount: number;
+  cooldownUntil: string | null;
 }
 
 export interface ProgressDto {
@@ -135,5 +179,37 @@ export interface ProgressDto {
     gradedAttempts: number;
     perTechno: { technoSlug: string; xp: number; level: number }[];
     badges: { badge: string; unlockedAt: string }[];
+    /** XP gagnés aujourd'hui / plafond journalier. */
+    dailyXp: number;
+    dailyXpCap: number;
+    /** XP restants avant le prochain rang. */
+    xpToNextRank: number | null;
+    /** Estimation du nombre de tests pour le prochain rang (moyenne des derniers gains). */
+    estimatedTestsToNextRank: number | null;
+    /** Rang maximal actuellement débloqué (épreuves de passage). */
+    rankCeiling: number;
+    /** Prochaine épreuve à passer, si le rang est bloqué par une épreuve. */
+    pendingTrial: RankTrialDto | null;
+    /** Rangs d'épreuve déjà réussis. */
+    passedTrials: number[];
   };
+}
+
+export interface PublicProfileAttemptDto {
+  id: string;
+  testTitle: string;
+  createdAt: string;
+  scorePercent: number | null;
+  scoreBreakdown: { technoSlug: string; score: number }[] | null;
+}
+
+/** Profil public partageable : identité + gamification + derniers scores. */
+export interface PublicProfileDto {
+  id: string;
+  name: string;
+  role: Role;
+  locale: string;
+  createdAt: string;
+  gamification: ProgressDto["gamification"];
+  attempts: PublicProfileAttemptDto[];
 }

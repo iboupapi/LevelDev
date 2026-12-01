@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Flame, Rocket, Target } from "lucide-react";
-import type { AttemptListItemDto, ProgressDto, TestDto } from "@leveldev/shared";
+import { Flame, Target } from "lucide-react";
+import type { AttemptListItemDto, ProgressDto, TestDto, TestLevel } from "@leveldev/shared";
 import { useAuth } from "../lib/auth.js";
-import { apiFetch } from "../lib/api.js";
+import { apiFetch, ApiError } from "../lib/api.js";
 import { AppShell } from "../components/AppShell.js";
+import { RANK_THRESHOLDS, LevelLadder } from "../components/LevelLadder.js";
 import {
   Badge,
   Button,
@@ -14,6 +16,7 @@ import {
   LevelRing,
   ProgressBar,
   StatusPill,
+  technoStyle,
 } from "../components/ui.js";
 import type { StatusTone } from "../components/ui.js";
 
@@ -28,10 +31,17 @@ interface CompanyTestItem {
 }
 
 /**
- * Seuils XP du niveau (miroir de LEVEL_THRESHOLDS côté API).
- * Utilisé uniquement pour calculer la progression dans le niveau courant.
+ * Progression dans le niveau courant : [seuil niveau, seuil niveau+1[.
+ * (seuils partagés via LevelLadder — miroir de l'API).
  */
-const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500] as const;
+function levelProgress(g: ProgressDto["gamification"]): number {
+  const levelStart = RANK_THRESHOLDS[g.level - 1] ?? 0;
+  const levelEnd =
+    g.nextLevelXp ?? RANK_THRESHOLDS[Math.min(g.level, RANK_THRESHOLDS.length - 1)] ?? levelStart;
+  return levelEnd > levelStart
+    ? Math.min(100, Math.max(0, ((g.totalXp - levelStart) / (levelEnd - levelStart)) * 100))
+    : 100;
+}
 
 function scoreTone(score: number): StatusTone {
   if (score >= 70) return "success";
@@ -43,18 +53,26 @@ const ALL_BADGES = ["FIRST_TEST", "TESTS_10", "STREAK_5", "TECH_90", "PERFECT_SC
 
 function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: () => void }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const g = progress.gamification;
-
-  // Progression dans le niveau courant : [seuil niveau, seuil niveau+1[.
-  const levelStart = LEVEL_THRESHOLDS[g.level - 1] ?? 0;
-  const levelEnd =
-    g.nextLevelXp ?? LEVEL_THRESHOLDS[Math.min(g.level, LEVEL_THRESHOLDS.length - 1)] ?? levelStart;
-  const pct =
-    levelEnd > levelStart
-      ? Math.min(100, Math.max(0, ((g.totalXp - levelStart) / (levelEnd - levelStart)) * 100))
-      : 100;
+  const pct = levelProgress(g);
   const earned = new Set(g.badges.map((b) => b.badge));
   const isFirstTest = g.gradedAttempts === 0;
+  const [trialBusy, setTrialBusy] = useState(false);
+
+  const onTrial = async () => {
+    if (!g.pendingTrial) return;
+    setTrialBusy(true);
+    try {
+      const test = await apiFetch<TestDto>("/tests/trials", {
+        method: "POST",
+        body: { rank: g.pendingTrial.rank },
+      });
+      navigate(`/tests/${test.id}`, { replace: true });
+    } catch {
+      setTrialBusy(false);
+    }
+  };
 
   return (
     <Card className="border-primary/25 bg-primary/5">
@@ -66,15 +84,23 @@ function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: ()
             {t("mission.title")}
           </div>
           <div className="mt-1 text-lg font-bold">
-            {g.totalXp} XP
-            {g.nextLevelXp !== null ? (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">
-                {t("gamif.nextLevel", { xp: g.nextLevelXp })}
-              </span>
-            ) : null}
+            {t("ladder.level", { level: g.level })} · {t(`rank.${String(g.level)}`)}
+            <span className="ml-2 text-sm font-normal text-muted-foreground">
+              {g.totalXp} XP
+              {g.nextLevelXp !== null ? ` · ${t("gamif.nextLevel", { xp: g.nextLevelXp })}` : ""}
+            </span>
           </div>
           <div className="mt-2 max-w-xs">
             <ProgressBar value={pct} />
+          </div>
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+            {g.xpToNextRank !== null && g.xpToNextRank > 0 ? (
+              <span>{t("gamif.xpToNextRank", { xp: g.xpToNextRank })}</span>
+            ) : null}
+            {g.estimatedTestsToNextRank !== null ? (
+              <span>{t("gamif.estTests", { count: g.estimatedTestsToNextRank })}</span>
+            ) : null}
+            <span>{t("gamif.dailyXp", { xp: g.dailyXp, cap: g.dailyXpCap })}</span>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
             <span className="flex items-center gap-1.5">
@@ -86,16 +112,42 @@ function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: ()
               <span className="font-semibold text-foreground">{g.gradedAttempts}</span>{" "}
               {t("gamif.gradedTests")}
             </span>
+            <span className="text-muted-foreground">
+              {t("mission.badgesEarned", {
+                earned: g.badges.length,
+                total: ALL_BADGES.length,
+              })}
+            </span>
           </div>
         </div>
-        <Button onClick={onStart} className="w-full sm:w-auto">
-          <Rocket className="h-4 w-4" aria-hidden="true" />
-          {isFirstTest ? t("mission.firstTest") : t("mission.retakeWeak")}
-        </Button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto">
+          {g.pendingTrial ? (
+            <Button
+              variant="secondary"
+              onClick={() => void onTrial()}
+              disabled={trialBusy || g.pendingTrial.cooldownUntil !== null}
+            >
+              {g.pendingTrial.cooldownUntil !== null
+                ? t("trial.cooldown", {
+                    date: new Date(g.pendingTrial.cooldownUntil).toLocaleDateString(),
+                  })
+                : t("trial.cta")}
+            </Button>
+          ) : null}
+          <Button onClick={onStart} className="w-full sm:w-auto">
+            {isFirstTest ? t("mission.firstTest") : t("mission.weakCta")}
+          </Button>
+        </div>
       </div>
 
+      {/* Badges */}
       <div className="mt-5 border-t border-border/60 pt-4">
-        <div className="mb-2 text-xs font-medium text-muted-foreground">{t("gamif.badges")}</div>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-xs font-medium text-muted-foreground">{t("gamif.badges")}</span>
+          <span className="text-xs font-semibold text-primary">
+            {g.badges.length}/{ALL_BADGES.length}
+          </span>
+        </div>
         <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
           {ALL_BADGES.map((badge) => {
             const isEarned = earned.has(badge);
@@ -111,10 +163,178 @@ function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: ()
             );
           })}
         </ul>
+      </div>
+
+      {/* Aperçu organigramme */}
+      <div className="mt-5 border-t border-border/60 pt-4">
+        <LevelLadder
+          currentLevel={g.level}
+          totalXp={g.totalXp}
+          upTo={Math.min(g.level + 1, RANK_THRESHOLDS.length)}
+          passedTrials={g.passedTrials}
+        />
         <Link to="/progress" className="mt-3 inline-block text-sm text-primary hover:underline">
-          {t("nav.progress")} →
+          {t("ladder.viewAll")} →
         </Link>
       </div>
+    </Card>
+  );
+}
+
+interface WeakAgg {
+  key: string;
+  technoSlug: string;
+  topic: string;
+  avg: number;
+  level: string;
+}
+
+/** Agrège les weak_topics de toutes les tentatives notées (moyenne par sujet). */
+function aggregateWeaknesses(progress: ProgressDto): WeakAgg[] {
+  const map = new Map<string, { sum: number; count: number; level: string }>();
+  const meta = new Map<string, { slug: string; topic: string }>();
+  for (const a of progress.attempts) {
+    for (const w of a.weakTopics ?? []) {
+      const key = `${w.technoSlug}::${w.topic}`;
+      const cur = map.get(key) ?? { sum: 0, count: 0, level: a.level };
+      cur.sum += w.score;
+      cur.count += 1;
+      cur.level = a.level;
+      map.set(key, cur);
+      meta.set(key, { slug: w.technoSlug, topic: w.topic });
+    }
+  }
+  return [...map.entries()]
+    .map(([key, s]) => ({
+      key,
+      technoSlug: meta.get(key)?.slug ?? "",
+      topic: meta.get(key)?.topic ?? "",
+      avg: Math.round(s.sum / s.count),
+      level: s.level,
+    }))
+    .sort((a, b) => a.avg - b.avg)
+    .slice(0, 8);
+}
+
+function WeaknessesCard({ progress }: { progress: ProgressDto }) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const weaknesses = aggregateWeaknesses(progress);
+  const { data: techs } = useQuery({
+    queryKey: ["technologies"],
+    queryFn: () => apiFetch<{ slug: string; label: string }[]>("/technologies"),
+  });
+  const labelBySlug = new Map((techs ?? []).map((x) => [x.slug, x.label]));
+
+  const toggle = (key: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const onCreate = async () => {
+    const picked = weaknesses.filter((w) => selected.has(w.key));
+    if (picked.length === 0) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const isFr = !i18n.language.startsWith("en");
+      const slugs = [...new Set(picked.map((w) => w.technoSlug))];
+      const questionCount = Math.min(10, Math.max(5, picked.length * 2));
+      const focusLines = picked
+        .map((w) => `- ${w.technoSlug} / ${w.topic} (${String(w.avg)} %)`)
+        .join("\n");
+      const body = {
+        kind: "PRACTICE" as const,
+        title: `${isFr ? "Révision" : "Review"} — ${picked[0]?.topic.slice(0, 60) ?? ""}${
+          picked.length > 1 ? ` +${String(picked.length - 1)}` : ""
+        }`.slice(0, 200),
+        language: i18n.language.startsWith("en") ? ("en" as const) : ("fr" as const),
+        level: (progress.attempts.at(-1)?.level ?? "JUNIOR") as TestLevel,
+        technologies: slugs.map((slug) => ({
+          slug,
+          label: labelBySlug.get(slug) ?? slug,
+          weight: 1,
+        })),
+        questionCount,
+        durationMinutes: Math.min(60, Math.max(10, questionCount * 2)),
+        questionTypes: { mcqSingle: 50, mcqMulti: 20, open: 30 },
+        extraInstructions: isFr
+          ? `Test de révision : concentre-toi sur les points faibles suivants.\n${focusLines}`
+          : `Review test: focus on these weak points.\n${focusLines}`,
+        weakTopics: picked.map((w) => ({
+          technoSlug: w.technoSlug,
+          topic: w.topic.slice(0, 200),
+          score: w.avg,
+        })),
+        maxAttemptsPerEmail: 1,
+        shuffleQuestions: true,
+        showResultToCandidate: true,
+      };
+      const test = await apiFetch<TestDto>("/tests", { method: "POST", body });
+      navigate(`/tests/${test.id}`, { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.code === "QUOTA_EXCEEDED"
+          ? t("auth.errors.rateLimited")
+          : t("common.error"),
+      );
+      setCreating(false);
+    }
+  };
+
+  return (
+    <Card id="points-faibles" className="scroll-mt-20">
+      <h2 className="font-semibold">{t("weakness.title")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("weakness.desc")}</p>
+      {weaknesses.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">{t("weakness.empty")}</p>
+      ) : (
+        <>
+          <ul className="mt-4 space-y-2">
+            {weaknesses.map((w) => (
+              <li key={w.key}>
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2 transition hover:border-primary/40">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(w.key)}
+                    onChange={() => {
+                      toggle(w.key);
+                    }}
+                    className="h-4 w-4 accent-primary"
+                  />
+                  <span
+                    className="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
+                    style={technoStyle(w.technoSlug)}
+                  >
+                    {w.technoSlug}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm" title={w.topic}>
+                    {w.topic}
+                  </span>
+                  <StatusPill tone={scoreTone(w.avg)}>{w.avg} %</StatusPill>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button onClick={() => void onCreate()} disabled={creating || selected.size === 0}>
+              {creating ? t("common.loading") : t("weakness.create")}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {t("weakness.selected", { count: selected.size })}
+            </span>
+            {error ? <span className="text-sm text-destructive">{error}</span> : null}
+          </div>
+        </>
+      )}
     </Card>
   );
 }
@@ -245,13 +465,20 @@ export function DashboardPage() {
       </header>
 
       {progress && !isRecruiter ? (
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
           <MissionCard
             progress={progress}
             onStart={() => {
-              navigate("/tests/new");
+              if (progress.gamification.gradedAttempts === 0) {
+                navigate("/tests/new");
+              } else {
+                document
+                  .getElementById("points-faibles")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }
             }}
           />
+          <WeaknessesCard progress={progress} />
         </div>
       ) : null}
 

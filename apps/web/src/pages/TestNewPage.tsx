@@ -112,11 +112,15 @@ export function TestNewPage() {
       setError(t("tests.techSearch"));
       return;
     }
+    if (title.trim().length === 0) {
+      setError(t("tests.titleRequired"));
+      return;
+    }
     setSubmitting(true);
     try {
       const body: CreateTestInput = {
         kind,
-        title: kind === "COMPANY" ? title.trim() : undefined,
+        title: title.trim(),
         level,
         language,
         technologies,
@@ -401,39 +405,40 @@ export function TestNewPage() {
         {/* Étape 3 : options + récapitulatif */}
         {step === 2 ? (
           <section className="space-y-5">
+            <Field label={t("tests.title")}>
+              <Input
+                value={title}
+                maxLength={200}
+                required
+                placeholder={t("tests.titlePlaceholder")}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                }}
+              />
+            </Field>
+
             {kind === "COMPANY" ? (
-              <>
-                <Field label={t("tests.title")}>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label={t("company.expiresAt")}>
                   <Input
-                    value={title}
-                    maxLength={200}
+                    type="datetime-local"
+                    value={expiresAt}
                     onChange={(e) => {
-                      setTitle(e.target.value);
+                      setExpiresAt(e.target.value);
                     }}
                   />
                 </Field>
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label={t("company.expiresAt")}>
-                    <Input
-                      type="datetime-local"
-                      value={expiresAt}
-                      onChange={(e) => {
-                        setExpiresAt(e.target.value);
-                      }}
-                    />
-                  </Field>
-                  <label className="mt-6 flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={showResult}
-                      onChange={(e) => {
-                        setShowResult(e.target.checked);
-                      }}
-                    />
-                    {t("company.showResult")}
-                  </label>
-                </div>
-              </>
+                <label className="mt-6 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={showResult}
+                    onChange={(e) => {
+                      setShowResult(e.target.checked);
+                    }}
+                  />
+                  {t("company.showResult")}
+                </label>
+              </div>
             ) : null}
 
             <div className="grid grid-cols-2 gap-4">
@@ -526,7 +531,10 @@ export function TestNewPage() {
                     ))}
                   </div>
                 </div>
-                <Button type="submit" disabled={submitting || technologies.length === 0}>
+                <Button
+                  type="submit"
+                  disabled={submitting || technologies.length === 0 || title.trim().length === 0}
+                >
                   {submitting ? t("tests.creating") : t("wizard.generate")}
                 </Button>
               </div>

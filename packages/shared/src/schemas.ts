@@ -101,7 +101,7 @@ export type QuestionTypesConfig = z.infer<typeof questionTypesConfigSchema>;
 export const createTestSchema = z
   .object({
     kind: testKindSchema.default("PRACTICE"),
-    title: z.string().trim().max(200).optional(),
+    title: z.string().trim().min(1).max(200),
     language: languageSchema.default("fr"),
     level: testLevelSchema,
     technologies: z.array(technologyWeightSchema).min(1).max(8),
@@ -136,13 +136,6 @@ export const createTestSchema = z
       .optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.kind === "COMPANY" && !data.title) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["title"],
-        message: "title_required_for_company",
-      });
-    }
     const types = data.questionTypes;
     const total = types.mcqSingle + types.mcqMulti + types.open;
     if (total !== 100) {

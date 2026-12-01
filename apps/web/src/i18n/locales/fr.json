@@ -161,12 +161,13 @@
     "history": "Historique",
     "recruit": "Recrutement",
     "progress": "Progression",
+    "profile": "Profil",
     "settings": "Réglages"
   },
   "levels": {
     "BEGINNER": "Débutant",
     "JUNIOR": "Junior",
-    "MID": "Intermédiaire",
+    "MID": "Confirmé",
     "SENIOR": "Senior",
     "LEAD": "Lead"
   },
@@ -208,6 +209,8 @@
     "kindPractice": "Entraînement",
     "kindCompany": "Entreprise",
     "title": "Titre du test",
+    "titlePlaceholder": "Ex : Révision closures JS, Algoarrays…",
+    "titleRequired": "Donne un nom à ton test.",
     "difficulty": "difficulté",
     "suggestions": "Suggestions",
     "emptyDesc": "Crée ton premier test pour commencer à t’entraîner."
@@ -256,8 +259,32 @@
     "retest": "Refaire sur mes points faibles",
     "retestCreating": "Création du test ciblé…",
     "xpEarned": "+{{xp}} XP",
+    "focusPenalty": "Perte de concentration : −{{xp}} XP",
     "badgeUnlocked": "Badge débloqué",
-    "levelUp": "Niveau {{level}} atteint !"
+    "levelUp": "Niveau {{level}} atteint !",
+    "xpDetail": "{{score}} % · test {{level}} · +{{xp}} XP",
+    "xpDailyCap": "plafond du jour {{xp}}/{{cap}}",
+    "xpReasons": {
+      "below_min_score": "score sous 50 % : aucun XP",
+      "too_fast": "test trop rapide : aucun XP",
+      "diminishing_returns": "rendement décroissant",
+      "below_min_level": "niveau de test sous le minimum du rang",
+      "trial_cap": "XP bloqué : épreuve de rang requise",
+      "daily_cap": "plafond journalier atteint",
+      "focus_penalty": "pertes de concentration"
+    }
+  },
+  "rank": {
+    "1": "Novice",
+    "2": "Initié",
+    "3": "Apprenti",
+    "4": "Compagnon",
+    "5": "Praticien",
+    "6": "Artisan",
+    "7": "Expert",
+    "8": "Maître",
+    "9": "Grand Maître",
+    "10": "Légende"
   },
   "gamif": {
     "title": "Gamification",
@@ -269,7 +296,12 @@
     "perTechno": "XP par technologie",
     "scoreHistory": "Historique des scores",
     "noData": "Terminez un test pour voir votre progression.",
-    "nextLevel": "Prochain niveau à {{xp}} XP"
+    "nextLevel": "Prochain niveau à {{xp}} XP",
+    "rank": "Rang",
+    "nextRank": "Prochain rang à {{xp}} XP",
+    "dailyXp": "XP du jour {{xp}}/{{cap}}",
+    "estTests": "encore ~{{count}} tests",
+    "rankCeiling": "Rang max débloqué : {{rank}}"
   },
   "badgeNames": {
     "FIRST_TEST": "Premier test",
@@ -381,10 +413,41 @@
     "dangerZone": "Zone dangereuse",
     "saveError": "Enregistrement impossible. Réessayez."
   },
+  "profile": {
+    "title": "Profil",
+    "memberSince": "Membre depuis le {{date}}",
+    "levelShort": "Niv.",
+    "share": "Partager mon profil",
+    "linkCopied": "Lien copié !",
+    "edit": "Modifier",
+    "mastery": "Maîtrise par technologie",
+    "masteryEmpty": "Aucune donnée pour l'instant : passe ton premier test pour voir tes points forts.",
+    "recentResults": "Derniers résultats",
+    "noResults": "Aucun test noté pour l'instant.",
+    "notFound": "Profil introuvable.",
+    "publicCtaTitle": "Entraîne-toi comme ce profil",
+    "publicCtaDesc": "Crée ton compte LevelDev et mesure-toi aux mêmes technologies."
+  },
   "mission": {
     "title": "Prochaine mission",
     "firstTest": "Passe ton premier test",
-    "retakeWeak": "Refais un test sur tes points faibles"
+    "retakeWeak": "Refais un test sur tes points faibles",
+    "weakCta": "Travailler mes points faibles",
+    "badgesEarned": "{{earned}}/{{total}} badges"
+  },
+  "ladder": {
+    "title": "Organigramme des niveaux",
+    "desc": "Chaque palier demande un cumul d'XP. Les niveaux sont partagés entre toutes les technologies.",
+    "level": "Niv. {{level}}",
+    "xpAt": "{{xp}} XP",
+    "viewAll": "Voir l'organigramme complet"
+  },
+  "weakness": {
+    "title": "Points faibles",
+    "desc": "Sujets où tu as scoré le moins lors de tes tests corrigés. Choisis-en un ou plusieurs pour créer un test de révision ciblé.",
+    "empty": "Aucun point faible détecté : continue comme ça !",
+    "create": "Créer le test de révision",
+    "selected": "{{count}} sélectionné(s)"
   },
   "badgeHints": {
     "FIRST_TEST": "Termine ton premier test corrigé",
@@ -426,5 +489,13 @@
     "sent": "Merci pour ton avis !",
     "again": "Envoyer un autre avis",
     "sendError": "Envoi impossible, réessaie."
+  },
+  "trial": {
+    "badge": "Épreuve requise",
+    "title": "Épreuve de rang {{rank}}",
+    "desc": "20 questions niveau {{level}} — réussite à {{score}} % minimum. Une tentative tous les {{days}} jours.",
+    "cta": "Passer l'épreuve",
+    "cooldown": "Épreuve déjà tentée — réessaie le {{date}}.",
+    "passed": "Épreuve réussie"
   }
 }

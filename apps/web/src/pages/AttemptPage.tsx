@@ -77,6 +77,28 @@ export function AttemptPage() {
     };
   }, [attempt?.status]);
 
+  // Perte de concentration : onglet caché ou fenêtre qui perd le focus.
+  // Chaque événement est signalé à l'API (pénalité XP à la correction).
+  useEffect(() => {
+    if (attempt?.status !== "IN_PROGRESS") return;
+    let lastReport = 0;
+    const report = () => {
+      const nowMs = Date.now();
+      if (nowMs - lastReport < 5000) return;
+      lastReport = nowMs;
+      void apiFetch(`/attempts/${attemptId}/focus-loss`, { method: "POST" }).catch(() => undefined);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") report();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", report);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", report);
+    };
+  }, [attempt?.status, attemptId]);
+
   const persist = (
     questionId: string,
     value: { selectedOptionIds: string[]; textAnswer: string },

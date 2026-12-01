@@ -130,13 +130,18 @@ export function Card({
   children,
   className = "",
   padded = true,
+  id,
 }: {
   children: ReactNode;
   className?: string;
   padded?: boolean;
+  id?: string;
 }) {
   return (
-    <div className={`rounded-xl border border-border bg-card ${padded ? "p-5" : ""} ${className}`}>
+    <div
+      id={id}
+      className={`rounded-xl border border-border bg-card ${padded ? "p-5" : ""} ${className}`}
+    >
       {children}
     </div>
   );

@@ -8,6 +8,7 @@ import { apiFetch, ApiError } from "../lib/api.js";
 import { useAuth } from "../lib/auth.js";
 import { Alert, BackLink, Badge, Button, Card, StatusPill, technoStyle } from "../components/ui.js";
 import type { StatusTone } from "../components/ui.js";
+import { levelForXp } from "../components/LevelLadder.js";
 
 const REPORT_REASONS = [
   "WRONG_ANSWER",
@@ -16,17 +17,6 @@ const REPORT_REASONS = [
   "TOO_HARD",
   "BADLY_WRITTEN",
 ] as const;
-
-/** Miroir de LEVEL_THRESHOLDS côté API (pour détecter un level-up). */
-const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500] as const;
-
-function levelForXp(xp: number): number {
-  let level = 1;
-  for (let i = 1; i < LEVEL_THRESHOLDS.length; i++) {
-    if (xp >= (LEVEL_THRESHOLDS[i] ?? 0)) level = i + 1;
-  }
-  return level;
-}
 
 /** Compteur animé 0 → target (ease-out), instantané si reduced-motion. */
 function useCountUp(target: number, duration = 900): number {
@@ -431,12 +421,33 @@ export function ResultPage() {
       {result.xpEarned !== null || result.newBadges.length > 0 || levelUp !== null ? (
         <Card className="animate-xp-pop mt-4 border-primary/25 bg-primary/5">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            {xpEarned > 0 ? (
+            {result.xpEarned !== null ? (
               <div>
                 <div className="flex items-center gap-1.5 text-3xl font-bold text-primary">
                   <TrendingUp className="h-6 w-6" aria-hidden="true" />+{xpDisplay} XP
                 </div>
                 <div className="text-xs text-muted-foreground">{t("gamif.totalXp")}</div>
+                {result.xpDetail ? (
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {t("result.xpDetail", {
+                      score: Math.round(result.scorePercent ?? 0),
+                      level: t(`levels.${result.test.level}`),
+                      xp: result.xpDetail.xpEarned,
+                    })}
+                  </div>
+                ) : null}
+                {result.xpDetail && result.xpDetail.reasons.length > 0 ? (
+                  <ul className="mt-1 space-y-0.5 text-xs text-warning">
+                    {result.xpDetail.reasons.map((r) => (
+                      <li key={r}>{t(`result.xpReasons.${r}`, r)}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {result.focusLossCount > 0 ? (
+                  <div className="mt-1 text-xs text-warning">
+                    {t("result.focusPenalty", { xp: result.focusLossCount * 3 })}
+                  </div>
+                ) : null}
               </div>
             ) : null}
             {result.newBadges.length > 0 ? (

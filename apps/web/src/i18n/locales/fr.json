@@ -264,7 +264,6 @@
     "focusPenalty": "Perte de concentration : −{{xp}} XP",
     "badgeUnlocked": "Badge débloqué",
     "levelUp": "Niveau {{level}} atteint !",
-    "xpDetail": "{{score}} % · test {{level}} · ×{{mult}} · rendement ×{{diminishing}} · +{{xp}} XP",
     "xpDailyCap": "aujourd'hui {{xp}}/{{cap}} XP",
     "xpCalculating": "Calcul de ton XP…",
     "xpReasonBelowMinScore": "score sous {{min}} % : il te manque {{count}} bonne(s) réponse(s)",
@@ -308,6 +307,7 @@
     "nextLevel": "Prochain niveau à {{xp}} XP",
     "rank": "Rang",
     "nextRank": "Prochain rang à {{xp}} XP",
+    "xpToNextRank": "{{xp}} XP avant le prochain rang",
     "dailyXp": "XP du jour {{xp}}/{{cap}}",
     "estTests": "encore ~{{count}} tests",
     "rankCeiling": "Rang max débloqué : {{rank}}"

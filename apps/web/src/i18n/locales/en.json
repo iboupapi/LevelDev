@@ -264,7 +264,6 @@
     "focusPenalty": "Focus loss: −{{xp}} XP",
     "badgeUnlocked": "Badge unlocked",
     "levelUp": "Level {{level}} reached!",
-    "xpDetail": "{{score}}% · {{level}} test · ×{{mult}} · yield ×{{diminishing}} · +{{xp}} XP",
     "xpDailyCap": "today {{xp}}/{{cap}} XP",
     "xpCalculating": "Calculating your XP…",
     "xpReasonBelowMinScore": "score below {{min}}%: you're missing {{count}} correct answer(s)",
@@ -308,6 +307,7 @@
     "nextLevel": "Next level at {{xp}} XP",
     "rank": "Rank",
     "nextRank": "Next rank at {{xp}} XP",
+    "xpToNextRank": "{{xp}} XP to next rank",
     "dailyXp": "XP today {{xp}}/{{cap}}",
     "estTests": "~{{count}} tests to go",
     "rankCeiling": "Max unlocked rank: {{rank}}"

@@ -482,29 +482,18 @@ export function ResultPage() {
                   <TrendingUp className="h-6 w-6" aria-hidden="true" />+{xpDisplay} XP
                 </div>
                 {xpDetail ? (
-                  <>
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      {t("result.xpDetail", {
-                        score: Math.round(score),
-                        level: t(`levels.${result.test.level}`),
-                        mult: fmtFactor(xpDetail.levelMultiplier),
-                        diminishing: fmtFactor(xpDetail.diminishingFactor),
-                        xp: xpDetail.xpEarned,
-                      })}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {progress
-                        ? t("result.xpDailyCap", {
-                            xp: progress.gamification.dailyXp,
-                            cap: progress.gamification.dailyXpCap,
-                          })
-                        : t("gamif.totalXp")}
-                    </div>
-                  </>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {progress
+                      ? t("result.xpDailyCap", {
+                          xp: progress.gamification.dailyXp,
+                          cap: progress.gamification.dailyXpCap,
+                        })
+                      : t("gamif.totalXp")}
+                  </div>
                 ) : (
                   <div className="mt-1 text-xs text-muted-foreground">{t("gamif.totalXp")}</div>
                 )}
-                {xpDetail && xpDetail.reasons.length > 0 ? (
+                {xpDetail?.xpEarned === 0 && xpDetail.reasons.length > 0 ? (
                   <ul className="mt-1 space-y-0.5 text-xs text-warning">
                     {xpDetail.reasons.map((r) => (
                       <li key={r}>{xpReasonText(r)}</li>

@@ -19,14 +19,7 @@
       (function () {
         try {
           var pref = localStorage.getItem("ld_theme") || "dark";
-          var resolved =
-            pref === "system"
-              ? window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
-                ? "light"
-                : "dark"
-              : pref === "light"
-                ? "light"
-                : "dark";
+          var resolved = pref === "light" ? "light" : "dark";
           var root = document.documentElement;
           root.dataset.theme = resolved;
           root.classList.toggle("dark", resolved === "dark");

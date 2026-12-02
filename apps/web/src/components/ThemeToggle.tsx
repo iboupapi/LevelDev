@@ -1,19 +1,12 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../lib/theme.js";
-import type { ThemePreference } from "../lib/theme.js";
 
-const ICONS: Record<ThemePreference, typeof Moon> = {
-  dark: Moon,
-  light: Sun,
-  system: Monitor,
-};
-
-/** Bouton compact : cycle sombre → clair → système. */
+/** Bouton compact : bascule sombre ↔ clair. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
   const { preference, cycle } = useTheme();
-  const Icon = ICONS[preference];
+  const Icon = preference === "light" ? Sun : Moon;
   const label = `${t("common.theme")} : ${t(`theme.${preference}`)}`;
   return (
     <button

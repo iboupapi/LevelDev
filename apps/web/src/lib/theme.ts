@@ -10,7 +10,7 @@ let mediaQuery: MediaQueryList | null = null;
 function readPreference(): ThemePreference {
   try {
     const v = localStorage.getItem(STORAGE_KEY);
-    return v === "light" || v === "system" ? v : "dark";
+    return v === "light" ? "light" : "dark";
   } catch {
     return "dark";
   }
@@ -92,11 +92,11 @@ export interface ThemeState {
   /** Thème effectivement appliqué. */
   resolved: ResolvedTheme;
   setPreference: (p: ThemePreference) => void;
-  /** Cycle dark → light → system → dark (bouton compact). */
+  /** Cycle dark → light → dark (bouton compact). */
   cycle: () => void;
 }
 
-const ORDER: ThemePreference[] = ["dark", "light", "system"];
+const ORDER: ThemePreference[] = ["dark", "light"];
 
 export function useTheme(): ThemeState {
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);

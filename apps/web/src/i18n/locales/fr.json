@@ -542,7 +542,6 @@
   },
   "theme": {
     "dark": "Sombre",
-    "light": "Clair",
-    "system": "Système"
+    "light": "Clair"
   }
 }

@@ -256,25 +256,23 @@ export function SettingsPage() {
           <p className="mt-5 text-sm font-medium">{t("settings.theme")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("settings.themeDesc")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {(["dark", "light", "system"] as const satisfies readonly ThemePreference[]).map(
-              (th) => (
-                <button
-                  key={th}
-                  type="button"
-                  onClick={() => {
-                    setTheme(th);
-                  }}
-                  className={`rounded-md border px-4 py-2 text-sm font-medium transition ${
-                    theme === th
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border text-muted-foreground hover:bg-muted"
-                  }`}
-                  aria-pressed={theme === th}
-                >
-                  {t(`theme.${th}`)}
-                </button>
-              ),
-            )}
+            {(["dark", "light"] as const satisfies readonly ThemePreference[]).map((th) => (
+              <button
+                key={th}
+                type="button"
+                onClick={() => {
+                  setTheme(th);
+                }}
+                className={`rounded-md border px-4 py-2 text-sm font-medium transition ${
+                  theme === th
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:bg-muted"
+                }`}
+                aria-pressed={theme === th}
+              >
+                {t(`theme.${th}`)}
+              </button>
+            ))}
           </div>
         </Card>
 

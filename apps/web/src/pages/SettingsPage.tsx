@@ -3,7 +3,16 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth.js";
 import { apiFetch, ApiError } from "../lib/api.js";
-import { Alert, Button, Card, Field, Input, PasswordInput, StatusPill } from "../components/ui.js";
+import {
+  Alert,
+  BackLink,
+  Button,
+  Card,
+  Field,
+  Input,
+  PasswordInput,
+  StatusPill,
+} from "../components/ui.js";
 import { AppShell } from "../components/AppShell.js";
 import { FeedbackForm } from "../components/FeedbackForm.js";
 import { useTheme } from "../lib/theme.js";
@@ -121,6 +130,7 @@ export function SettingsPage() {
 
   return (
     <AppShell>
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
 
       <div className="mt-6 space-y-6">

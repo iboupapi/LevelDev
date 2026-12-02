@@ -8,6 +8,7 @@ import { apiFetch } from "../lib/api.js";
 import { useAuth } from "../lib/auth.js";
 import {
   Alert,
+  BackLink,
   Badge,
   Button,
   Card,
@@ -256,6 +257,7 @@ export function ProfilePage() {
   }
   return (
     <AppShell>
+      <BackLink to="/dashboard" className="mb-4" />
       <h1 className="mb-6 text-2xl font-bold">{t("profile.title")}</h1>
       <ProfileView profile={data} isSelf />
     </AppShell>
@@ -271,6 +273,7 @@ export function PublicProfilePage() {
   return (
     <PublicShell>
       <main className="mx-auto w-full max-w-3xl px-4 py-8">
+        <BackLink to="/" className="mb-4" />
         {error ? (
           <Alert kind="error">{t("profile.notFound")}</Alert>
         ) : !data ? (

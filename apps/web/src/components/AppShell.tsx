@@ -246,19 +246,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Bottom nav mobile */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden">
-        <div className={`grid ${isRecruiter ? "grid-cols-3" : "grid-cols-5"}`}>
+        <div className="flex">
           {items.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition ${
+                `flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2.5 text-[11px] font-medium transition ${
                   isActive ? "text-primary" : "text-muted-foreground"
                 }`
               }
             >
-              <item.icon className="h-5 w-5" aria-hidden="true" />
-              <span className="max-w-24 truncate">{item.label}</span>
+              <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="w-full truncate text-center">{item.label}</span>
             </NavLink>
           ))}
         </div>

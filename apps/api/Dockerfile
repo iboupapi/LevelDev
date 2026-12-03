@@ -53,5 +53,5 @@ RUN chown -R app:app /app
 USER app
 EXPOSE 4000
 WORKDIR /app/apps/api
-# Migrations idempotentes au démarrage, puis serveur.
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy && node dist/index.js"]
+# Migrations + seed idempotents au démarrage, puis serveur.
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && node dist/seed.js && node dist/index.js"]

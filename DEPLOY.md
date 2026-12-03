@@ -41,7 +41,7 @@ Le cookie `ld_refresh` est posé par l'API (`api.onrender.com`) et renvoyé par 
    - `ANON_ATTEMPT_RETENTION_DAYS=365`
    - `PORT` est injecté par Render (l'API écoute déjà sur `PORT`).
 4. **Migrations** : automatiques au boot (`prisma migrate deploy` dans le Dockerfile).
-5. **Seed** (technologies de référence) : Render Shell du service → `pnpm --filter @leveldev/api seed` ou `npx tsx prisma/seed.ts`.
+5. **Seed** (technologies de référence) : **automatique au boot** — le CMD du Dockerfile enchaîne `migrate deploy` puis `node dist/seed.js` (upsert idempotent par slug). Relance manuelle possible via Render Shell : `npx tsx prisma/seed.ts` ou `node dist/seed.js`.
 
 ### 3. Front + proxy sur Render (Web Service Docker)
 

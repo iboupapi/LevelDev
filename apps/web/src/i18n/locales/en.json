@@ -513,7 +513,16 @@
     "desc": "20 {{level}}-level questions — pass at {{score}}% minimum. One attempt every {{days}} days.",
     "cta": "Take the trial",
     "cooldown": "Trial already attempted — retry on {{date}}.",
-    "passed": "Trial passed"
+    "passed": "Trial passed",
+    "errors": {
+      "no_technologies": "No technologies available to generate the trial. Try again later.",
+      "trial_xp_required": "You don't have enough XP for this rank trial yet.",
+      "previous_trial_required": "Pass the previous rank trial first.",
+      "trial_cooldown": "Trial already attempted recently — try again later.",
+      "invalid_trial_rank": "This rank trial is not available.",
+      "service_sature_reessaie_demain": "Service is temporarily saturated, try again tomorrow.",
+      "daily_practice_quota_exceeded": "Daily test quota reached, try again tomorrow."
+    }
   },
   "adminFeedback": {
     "title": "Feedback",

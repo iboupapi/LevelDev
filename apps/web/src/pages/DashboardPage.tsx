@@ -59,17 +59,24 @@ function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: ()
   const earned = new Set(g.badges.map((b) => b.badge));
   const isFirstTest = g.gradedAttempts === 0;
   const [trialBusy, setTrialBusy] = useState(false);
+  const [trialError, setTrialError] = useState<string | null>(null);
 
   const onTrial = async () => {
     if (!g.pendingTrial) return;
     setTrialBusy(true);
+    setTrialError(null);
     try {
       const test = await apiFetch<TestDto>("/tests/trials", {
         method: "POST",
         body: { rank: g.pendingTrial.rank },
       });
       navigate(`/tests/${test.id}`, { replace: true });
-    } catch {
+    } catch (err) {
+      setTrialError(
+        err instanceof ApiError
+          ? t(`trial.errors.${err.message}`, { defaultValue: t("common.error") })
+          : t("common.error"),
+      );
       setTrialBusy(false);
     }
   };
@@ -140,6 +147,9 @@ function MissionCard({ progress, onStart }: { progress: ProgressDto; onStart: ()
           <Button onClick={onStart} className="w-full sm:w-auto">
             {isFirstTest ? t("mission.firstTest") : t("mission.weakCta")}
           </Button>
+          {trialError ? (
+            <p className="w-full text-xs text-destructive sm:text-right">{trialError}</p>
+          ) : null}
         </div>
       </div>
 

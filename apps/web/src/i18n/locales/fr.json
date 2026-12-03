@@ -513,7 +513,16 @@
     "desc": "20 questions niveau {{level}} — réussite à {{score}} % minimum. Une tentative tous les {{days}} jours.",
     "cta": "Passer l'épreuve",
     "cooldown": "Épreuve déjà tentée — réessaie le {{date}}.",
-    "passed": "Épreuve réussie"
+    "passed": "Épreuve réussie",
+    "errors": {
+      "no_technologies": "Aucune technologie disponible pour générer l'épreuve. Réessaie plus tard.",
+      "trial_xp_required": "Tu n'as pas encore assez d'XP pour cette épreuve de rang.",
+      "previous_trial_required": "Réussis d'abord l'épreuve de rang précédente.",
+      "trial_cooldown": "Épreuve déjà tentée récemment — réessaie plus tard.",
+      "invalid_trial_rank": "Cette épreuve de rang n'est pas disponible.",
+      "service_sature_reessaie_demain": "Service momentanément saturé, réessaie demain.",
+      "daily_practice_quota_exceeded": "Quota quotidien de tests atteint, réessaie demain."
+    }
   },
   "adminFeedback": {
     "title": "Feedbacks",

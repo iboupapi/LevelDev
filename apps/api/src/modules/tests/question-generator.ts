@@ -15,7 +15,11 @@ import {
   type QuestionSpec,
   type TechAllocation,
 } from "../llm/prompts/generate.js";
-import { matchQuestionsToSpecs, filterDuplicates } from "../llm/questions.validate.js";
+import {
+  contaminatedExplanationIndexes,
+  matchQuestionsToSpecs,
+  filterDuplicates,
+} from "../llm/questions.validate.js";
 import type { LlmCallContext } from "../llm/llm.calls.js";
 import { LlmValidationError } from "../llm/llm.client.js";
 
@@ -164,7 +168,21 @@ async function generateBatch(
     matched = m.matched;
     problems = m.problems;
     if (matched.size === specs.length) {
-      return { questions: specs.map((_, i) => getMatched(matched, i)), usage };
+      const batchQuestions = specs.map((_, i) => getMatched(matched, i));
+      const contaminated = contaminatedExplanationIndexes(batchQuestions);
+      if (contaminated.size === 0) {
+        return { questions: batchQuestions, usage };
+      }
+      // Explication contaminée par une autre question du lot : on retire la
+      // question de l'appariement pour forcer une régénération ciblée.
+      for (const i of contaminated) {
+        matched.delete(i);
+        problems.set(i, [
+          "explication contaminée par l'énoncé d'une autre question — renvoyer une explication courte et propre",
+        ]);
+      }
+      correctionNote = correctionNoteFor(specs, problems);
+      continue;
     }
     correctionNote = correctionNoteFor(specs, problems);
   }
@@ -193,6 +211,11 @@ async function generateBatch(
       const q = m2.matched.get(j);
       if (q) matched.set(specIndex, q);
     });
+    // Même contrôle anti-contamination sur l'ensemble final du lot.
+    if (matched.size === specs.length) {
+      const finalQuestions = specs.map((_, i) => getMatched(matched, i));
+      for (const i of contaminatedExplanationIndexes(finalQuestions)) matched.delete(i);
+    }
   }
 
   const stillMissing = specs.filter((_, i) => !matched.has(i));

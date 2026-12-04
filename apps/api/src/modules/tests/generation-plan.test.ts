@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { QuestionType, TestLevel } from "@leveldev/shared";
 import { allocateTechnoCounts, allocateTypeCounts, buildQuestionSpecs } from "./generation-plan.js";
 import {
+  contaminatedExplanationIndexes,
   filterDuplicates,
   matchQuestionsToSpecs,
   normalizeQuestionText,
@@ -163,6 +164,18 @@ describe("validateGeneratedQuestion", () => {
     expect(problems.some((p) => p.includes("fourchette"))).toBe(true);
   });
 
+  it("rejects explanation containing a question", () => {
+    const problems = validateGeneratedQuestion(
+      makeQuestion({
+        explanation: "filter() filtre. Dans une migration Laravel, quelle méthode ?",
+      }),
+      spec,
+      TestLevel.MID,
+      allowed,
+    );
+    expect(problems.some((p) => p.includes("explication"))).toBe(true);
+  });
+
   it("validates OPEN rubric weights sum to 100", () => {
     const openSpec: QuestionSpec = {
       technoSlug: "go",
@@ -213,6 +226,37 @@ describe("matchQuestionsToSpecs", () => {
     );
     expect(matched.size).toBe(2);
     expect(problems.size).toBe(0);
+  });
+});
+
+describe("contaminatedExplanationIndexes", () => {
+  it("flags an explanation containing another question's prompt", () => {
+    const questions: GeneratedQuestion[] = [
+      makeQuestion({
+        prompt: "Quelle méthode de tableau permet de filtrer les éléments ?",
+        explanation:
+          "filter() crée un nouveau tableau. Dans une migration Laravel, quelle méthode de la façade Schema utilise-t-on pour modifier une table existante ?",
+      }),
+      makeQuestion({
+        technoSlug: "laravel",
+        prompt:
+          "Dans une migration Laravel, quelle méthode de la façade Schema utilise-t-on pour modifier une table existante afin d'ajouter ou supprimer des colonnes ?",
+      }),
+    ];
+    const bad = contaminatedExplanationIndexes(questions);
+    expect(bad.has(0)).toBe(true);
+    expect(bad.has(1)).toBe(false);
+  });
+
+  it("accepts clean explanations", () => {
+    const questions: GeneratedQuestion[] = [
+      makeQuestion({ prompt: "Question un sur les closures en JavaScript ?" }),
+      makeQuestion({
+        prompt: "Question deux sur les promesses et le mot-clé async await ?",
+        explanation: "Les promesses représentent une valeur future asynchrone.",
+      }),
+    ];
+    expect(contaminatedExplanationIndexes(questions).size).toBe(0);
   });
 });
 

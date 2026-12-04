@@ -54,6 +54,13 @@ export function validateGeneratedQuestion(
     }
   }
 
+  const explanation = q.explanation.trim();
+  if (!explanation) {
+    problems.push("explanation vide");
+  } else if (explanation.includes("?")) {
+    problems.push("explication contient une question (doit être un constat, pas un énoncé)");
+  }
+
   if (q.type === QuestionType.OPEN) {
     const rubric = q.rubric ?? [];
     if (rubric.length < 3 || rubric.length > 6) {
@@ -119,6 +126,33 @@ export function matchQuestionsToSpecs(
   });
 
   return { matched, problems };
+}
+
+/**
+ * Détecte les explications contaminées par l'énoncé d'une AUTRE question
+ * du même lot (cas réel : l'explication d'une question JS contenait la
+ * question Laravel suivante, affichée telle quelle en feedback).
+ * Retourne les index des questions à régénérer.
+ */
+export function contaminatedExplanationIndexes(questions: GeneratedQuestion[]): Set<number> {
+  const promptNeedles = questions.map((q) => {
+    const words = normalizeQuestionText(q.prompt).split(" ").filter(Boolean);
+    return words.length >= 6 ? words.slice(0, 6).join(" ") : "";
+  });
+  const bad = new Set<number>();
+  questions.forEach((q, i) => {
+    const explanation = normalizeQuestionText(q.explanation);
+    if (!explanation) return;
+    for (let j = 0; j < questions.length; j++) {
+      if (j === i) continue;
+      const needle = promptNeedles.at(j) ?? "";
+      if (needle && explanation.includes(needle)) {
+        bad.add(i);
+        break;
+      }
+    }
+  });
+  return bad;
 }
 
 // ---------- Déduplication ----------

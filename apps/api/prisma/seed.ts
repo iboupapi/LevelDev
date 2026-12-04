@@ -12,6 +12,8 @@ interface Tech {
 }
 
 const languages: Tech[] = [
+  { slug: "html", label: "HTML", category: "language" },
+  { slug: "css", label: "CSS", category: "language" },
   { slug: "javascript", label: "JavaScript", category: "language" },
   { slug: "typescript", label: "TypeScript", category: "language" },
   { slug: "python", label: "Python", category: "language" },

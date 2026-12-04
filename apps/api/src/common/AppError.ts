@@ -33,8 +33,8 @@ export class AppError extends Error {
   static unauthorized(message = "Unauthorized"): AppError {
     return new AppError("UNAUTHORIZED", 401, message);
   }
-  static forbidden(message = "Forbidden"): AppError {
-    return new AppError("FORBIDDEN", 403, message);
+  static forbidden(message = "Forbidden", details?: unknown): AppError {
+    return new AppError("FORBIDDEN", 403, message, details);
   }
   static notFound(message = "Not found"): AppError {
     return new AppError("NOT_FOUND", 404, message);
@@ -42,8 +42,8 @@ export class AppError extends Error {
   static conflict(message: string): AppError {
     return new AppError("CONFLICT", 409, message);
   }
-  static quotaExceeded(message = "Daily quota exceeded"): AppError {
-    return new AppError("QUOTA_EXCEEDED", 429, message);
+  static quotaExceeded(message = "Daily quota exceeded", details?: unknown): AppError {
+    return new AppError("QUOTA_EXCEEDED", 429, message, details);
   }
   static rateLimited(message = "Too many requests"): AppError {
     return new AppError("RATE_LIMITED", 429, message);

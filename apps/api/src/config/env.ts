@@ -32,6 +32,8 @@ const envSchema = z
     LLM_DAILY_CALL_CAP: z.coerce.number().int().min(0).default(500),
     /** Durée de conservation des tentatives anonymes (jours). */
     ANON_ATTEMPT_RETENTION_DAYS: z.coerce.number().int().min(1).default(365),
+    /** Lien de contact affiché pour les upgrades payants (page Abonnement). */
+    UPGRADE_CONTACT_URL: z.string().default("mailto:contact@leveldev.app"),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV !== "production") return;

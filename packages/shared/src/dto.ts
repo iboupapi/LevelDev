@@ -225,6 +225,68 @@ export interface PublicProfileAttemptDto {
   scoreBreakdown: { technoSlug: string; score: number }[] | null;
 }
 
+// ---------- Abonnements / quotas ----------
+
+export interface UsageGaugeDto {
+  used: number;
+  /** null = illimité. */
+  limit: number | null;
+  /** ISO date de réinitialisation de la fenêtre (null si non applicable). */
+  resetAt: string | null;
+}
+
+export interface EntitlementsUsageDto {
+  testsToday: UsageGaugeDto;
+  testsThisMonth: UsageGaugeDto;
+  retestsThisWeek: UsageGaugeDto;
+  codeExercisesToday: UsageGaugeDto;
+  publishedTests: UsageGaugeDto;
+  /** Candidats sur les liens publics : mois calendaire, ou cumul selon le plan. */
+  candidates: UsageGaugeDto;
+}
+
+export interface SubscriptionInfoDto {
+  plan: string;
+  /** null = plan par défaut (pas d'abonnement). */
+  status: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  source: string | null;
+}
+
+export interface EntitlementsDto {
+  plan: string;
+  subscription: SubscriptionInfoDto;
+  limits: {
+    testsPerDay: number | null;
+    testsPerMonth: number | null;
+    maxQuestionsPerTest: number;
+    allowedLevels: string[] | null;
+    codeExercisesPerDay: number | null;
+    retestsPerWeek: number | null;
+    publishedTestsMax: number | null;
+    candidatesPerMonth: number | null;
+  };
+  usage: EntitlementsUsageDto;
+  /** Lien de contact pour passer à un plan payant (configurable). */
+  upgradeContactUrl: string;
+}
+
+export interface AdminSubscriptionUserDto {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  plan: string;
+}
+
+export interface AdminSubscriptionDetailDto {
+  user: AdminSubscriptionUserDto;
+  subscription: (SubscriptionInfoDto & { id: string; paymentRef: string | null }) | null;
+  usage: EntitlementsUsageDto;
+  subscriptions: (SubscriptionInfoDto & { id: string; paymentRef: string | null })[];
+}
+
 /** Profil public partageable : identité + gamification + derniers scores. */
 export interface PublicProfileDto {
   id: string;

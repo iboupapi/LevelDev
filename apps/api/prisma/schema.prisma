@@ -122,6 +122,31 @@ enum TechnologyCategory {
   @@map("technology_category")
 }
 
+enum SubscriptionPlan {
+  FREE
+  PASS_7D
+  PRO
+  RECRUITER_TRIAL
+  RECRUITER_PRO
+
+  @@map("subscription_plan")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELED
+
+  @@map("subscription_status")
+}
+
+enum SubscriptionSource {
+  MANUAL
+  PAYMENT
+
+  @@map("subscription_source")
+}
+
 model User {
   id                String    @id @default(uuid()) @db.Uuid
   email             String    @unique
@@ -144,6 +169,7 @@ model User {
   badges            UserBadge[]
   feedbacks         Feedback[]
   rankTrialPasses   RankTrialPass[]
+  subscriptions     Subscription[]
 
   @@map("users")
 }
@@ -402,6 +428,27 @@ model LlmCall {
   @@index([attemptId])
   @@index([createdAt])
   @@map("llm_calls")
+}
+
+// Abonnement attribué manuellement (admin) ou via paiement (futur).
+// Le plan effectif est calculé à la volée : ACTIVE non expiré, sinon plan
+// par défaut selon le rôle — pas de cron d'expiration.
+model Subscription {
+  id         String              @id @default(uuid()) @db.Uuid
+  userId     String              @map("user_id") @db.Uuid
+  plan       SubscriptionPlan
+  status     SubscriptionStatus  @default(ACTIVE)
+  startsAt   DateTime            @map("starts_at") @db.Timestamptz
+  endsAt     DateTime?           @map("ends_at") @db.Timestamptz
+  source     SubscriptionSource  @default(MANUAL)
+  paymentRef String?             @map("payment_ref")
+  createdBy  String?             @map("created_by") @db.Uuid
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("subscriptions")
 }
 
 model PasswordResetToken {
